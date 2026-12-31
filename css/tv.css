@@ -157,3 +157,4 @@ html, body { height: 100%; overflow: hidden; background: var(--bg-tv); }
 .kartu-reveal .pill-toko { font-size: 30px; padding: 12px 30px; }
 #konfeti { position: absolute; inset: 0; z-index: 11; pointer-events: none; }
 .peringatan-sumber { position: absolute; bottom: 12px; right: 16px; font-size: 16px; color: var(--ink3); z-index: 4; }
+.diag { position: absolute; left: 24px; bottom: 24px; z-index: 20; margin: 0; padding: 14px 18px; border-radius: 12px; background: rgba(26, 26, 26, .88); color: #F2F2F2; font: 500 17px/1.5 ui-monospace, Menlo, monospace; white-space: pre; }

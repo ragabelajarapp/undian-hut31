@@ -47,8 +47,11 @@
   }
   var poller = new Poller(function () {
     if (!B || tulisBerjalan) return;
-    return API.panggil('boot', { v: B.v }).then(function (d) { sinkron(true); if (!d.sama && !tulisBerjalan) terapkan(d); }, function () { sinkron(false); });
+    nPollA++;
+    var segar = nPollA % 7 === 0;                                // tiap ±40 dtk: baca langsung dari Sheets
+    return API.panggil('boot', segar ? { _sheet: true } : { v: B.v }).then(function (d) { sinkron(true); if (!d.sama && !tulisBerjalan && U.hashData(d) !== U.hashData(B)) terapkan(d); }, function () { sinkron(false); });
   }, 5000);
+  var nPollA = 0;
   function sinkron(ok) { var s = $('#statusSinkron'); s.innerHTML = ok ? '<span class="titik hijau"></span>Live' : '<span class="titik oranye"></span>Menyambung ulang…'; }
   function hd(id) { return B.hadiah.filter(function (h) { return h.id === id; })[0]; }
   function tk(id) { return B.toko.filter(function (t) { return t.id === id; })[0]; }

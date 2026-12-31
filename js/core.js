@@ -4,7 +4,7 @@
 (function (w) {
   'use strict';
   var CFG = w.CONFIG || {};
-  var VERSI = '1.0.0';
+  var VERSI = '1.0.1';
 
   /* ---------- Utilitas ---------- */
   var U = {
@@ -164,7 +164,7 @@
       if (o.sesudah) req.payload._sesudah = o.sesudah;
       return this._kirim(req, o, 0).then(function (res) {
         if (res.tokenBaru) { self.token = res.tokenBaru; if (self.saatToken) self.saatToken(res.tokenBaru); }
-        if (res.ms != null) self.lastMs = res.ms;
+        if (res.ms != null) self.lastMs = res.ms; if (res.v) self.versiServer = res.v;
         if (!res.ok) {
           var er = res.error || {};
           if (er.code === 'AUTH_REQUIRED' && action !== 'auth.login' && self.saatAuthHabis) self.saatAuthHabis(er.message);

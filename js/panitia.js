@@ -5,7 +5,7 @@
   'use strict';
   var $ = U.$, $$ = U.$$, esc = U.esc, ikon = U.ikon;
   var sesi = new Sesi('panitia'), B = null, tab = 'input', filter = 'semua', cari = '', formIsi = { nama: '', hp: '', asal: '' };
-  var pin = '', tulisBerjalan = 0, perluRender = false, promptPasang = null, kirimSibuk = false;
+  var pin = '', tulisBerjalan = 0, promptPasang = null, kirimSibuk = false, nPoll = 0;
   var ANTRE = 'undian31_antrean';
 
   API.saatToken = function (t) { sesi.simpan(t); };
@@ -53,17 +53,23 @@
   function isUndian(r) { return r && (r.tipe === 'Undian' || r.tipe === 'Grand Prize'); }
   function terapkan(b) {
     if (!b || b.sama) return;
+    var sesiLama = B ? B.sesiAktif : null;
     B = b; sesi.simpanBoot(b); U.terapkanAksen(b.acara.aksen);
     if (!staf() && tab === 'kendali') tab = 'input';
-    var fokus = document.activeElement;
-    if (fokus && $('#hal').contains(fokus) && /INPUT|TEXTAREA/.test(fokus.tagName)) { perluRender = true; return; }
-    render();
+    if (sesiLama && sesiLama !== b.sesiAktif) {                  // operator pindah sesi: beri tahu & kosongkan isian sesi lama
+      var a = aktif(), ada = formIsi.nama || formIsi.hp;
+      formIsi = { nama: '', hp: '', asal: '' };
+      if (a && B.me.peran === 'toko' && a.tipe === 'Undian' && a.tokoId === B.me.tokoId) { U.toast('Giliran ' + B.me.tokoNama + ': ' + a.hadiah, 'ok', 4000); try { navigator.vibrate && navigator.vibrate(200); } catch (e) { } }
+      else if (ada) U.toast('Sesi berpindah ke ' + (a ? (isUndian(a) ? a.label : a.judul) : '-') + '. Isian dikosongkan.', 'info', 4500);
+    }
+    render();                                                    // selalu digambar ulang; isian, fokus & posisi kursor dipertahankan
   }
-  document.addEventListener('focusout', function () { setTimeout(function () { if (perluRender && !($('#hal').contains(document.activeElement) && /INPUT/.test(document.activeElement.tagName))) { perluRender = false; render(); } }, 50); });
   function setKoneksi(ok) { var t = $('#titikKoneksi'); if (t) t.className = 'titik ' + (ok ? 'hijau' : 'oranye'); }
   var poller = new Poller(function () {
     if (!B || !API.token || tulisBerjalan) return;
-    return API.panggil('boot', { v: B.v }).then(function (d) { setKoneksi(true); if (!d.sama && !tulisBerjalan) terapkan(d); }, function () { setKoneksi(false); });
+    nPoll++;
+    var segar = nPoll % 8 === 0;                                 // tiap ±35 dtk: baca langsung dari Sheets (kebal cache basi)
+    return API.panggil('boot', segar ? { _sheet: true } : { v: B.v }).then(function (d) { setKoneksi(true); if (!d.sama && !tulisBerjalan && U.hashData(d) !== U.hashData(B)) terapkan(d); }, function () { setKoneksi(false); });
   }, 4000);
   function tulis(aksi, payload) {
     tulisBerjalan++;
@@ -102,8 +108,11 @@
     var tabs = staf() ? [['kendali', 'kendali', 'Kendali'], ['input', 'input', 'Input'], ['pemenang', 'piala', 'Pemenang']] : [['input', 'input', 'Input'], ['pemenang', 'piala', 'Pemenang']];
     $('#tabBar').innerHTML = tabs.map(function (t) { return '<button class="tab" type="button" data-tab="' + t[0] + '"' + (tab === t[0] ? ' aria-current="page"' : '') + '>' + ikon(t[1]) + t[2] + '</button>'; }).join('');
     $('#namaPeran').textContent = B.me.peran === 'toko' ? B.me.tokoNama : B.me.peran === 'admin' ? 'Admin' : 'Operator Utama';
+    var f = document.activeElement, fid = f && $('#hal').contains(f) && f.id ? f.id : '', s0 = null, s1 = null;
+    try { if (fid) { s0 = f.selectionStart; s1 = f.selectionEnd; } } catch (e) { }
     $('#hal').innerHTML = tab === 'kendali' ? halKendali() : tab === 'pemenang' ? halPemenang() : halInput();
     pasangForm(); tampilAntrean();
+    if (fid) { var g = document.getElementById(fid); if (g) { g.focus({ preventScroll: true }); try { if (s0 != null) g.setSelectionRange(s0, s1); } catch (e) { } } }
   }
   $('#tabBar').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (!b) return; tab = b.getAttribute('data-tab'); render(); scrollTo(0, 0); });
 
@@ -219,7 +228,7 @@
       inN.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); inH.focus(); } };
       f.onsubmit = function (e) { e.preventDefault(); kirim(f); };
     }
-    var c = $('#inCari'); if (c) c.oninput = U.debounce(function () { cari = c.value; var pos = c.selectionStart; render(); var c2 = $('#inCari'); c2.focus(); try { c2.setSelectionRange(pos, pos); } catch (e) { } }, 200);
+    var c = $('#inCari'); if (c) c.oninput = U.debounce(function () { cari = c.value; render(); }, 200);
     var dr = $('#daftarRundown .rd.aktif'); if (dr && tab === 'kendali' && !pasangForm.sudahGulir) { pasangForm.sudahGulir = true; dr.scrollIntoView({ block: 'center' }); }
   }
   $('#hal').addEventListener('click', function (e) {

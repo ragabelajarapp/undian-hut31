@@ -164,40 +164,62 @@
     b.style.width = (z > a ? Math.max(2, Math.min(100, (now - a) / (z - a) * 100)) : 0) + '%';
   }
 
-  /* ---------- reveal pemenang baru ---------- */
-  function masihAda(id) { return ST && ST.sesi && ST.sesi.pemenang.some(function (w) { return w.id === id; }); }
-  function terbaru(id) { var x = null; if (ST && ST.sesi) ST.sesi.pemenang.forEach(function (w) { if (w.id === id) x = w; }); return x; }
+  /* ---------- reveal pemenang baru ----------
+     Aturan: setiap pemenang baru SELALU mendapat momennya (tidak dilewati walau operator sudah pindah sesi),
+     animasi dipercepat bila antrean menumpuk, langsung tampil tanpa animasi bila tab TV tidak terlihat,
+     dan pengaman waktu memastikan antrean tidak pernah macet. */
+  function terbaru(id) {                                            // data pemenang terkini (nama bisa dikoreksi panitia); null = dibatalkan
+    var x = null; if (!ST) return null;
+    if (ST.sesi && ST.sesi.pemenang) ST.sesi.pemenang.forEach(function (w) { if (w.id === id) x = w; });
+    if (!x) (ST.baru || []).forEach(function (b) { if (b.w.id === id) x = b.w; });
+    return x;
+  }
+  function masihAda(id) { return !!terbaru(id); }
+  function aman(fn) { try { fn(); } catch (e) { catatGalat('reveal: ' + (e && e.message)); } }
+  var jaga = null, putaran = 0;
   function jalankanReveal() {
     if (sedangReveal || !antre.length) return;
     var item = antre.shift();
-    if (!masihAda(item.w.id)) { delete tunda[item.w.id]; render(); return jalankanReveal(); }
-    sedangReveal = true;
-    var grand = item.sesi.tipe === 'Grand Prize', el = $('#reveal');
-    el.hidden = false; el.className = 'reveal';
-    el.innerHTML = '<div class="undi"><div class="cincin"></div><h2>' + (grand ? 'Mengundi Grand Prize…' : 'Mengundi…') + '</h2><p>' + esc(item.sesi.hadiah) + (grand ? '' : ' · ' + esc(item.sesi.toko)) + '</p></div>';
-    Suara.drum(grand ? 4 : 2);
-    var selesai = function () { sedangReveal = false; jalankanReveal(); };
+    if (!masihAda(item.w.id)) { delete tunda[item.w.id]; aman(render); return jalankanReveal(); }          // dibatalkan sebelum tampil
+    if (document.hidden) { delete tunda[item.w.id]; render(); return jalankanReveal(); }                    // tab tak terlihat: langsung tampil
+    sedangReveal = true; var saya = ++putaran;
+    var sisa = antre.length, grand = item.sesi.tipe === 'Grand Prize', el = $('#reveal');
+    var tUndi = grand ? (sisa ? 2200 : 4000) : (sisa >= 3 ? 700 : sisa ? 1200 : 2000), tKartu = sisa >= 3 ? 1800 : sisa ? 2800 : 4300;
+    var selesai = function () { if (saya !== putaran) return; clearTimeout(jaga); sedangReveal = false; jalankanReveal(); };
+    clearTimeout(jaga);
+    jaga = setTimeout(function () {                                   // pengaman: paksa selesai bila sesuatu macet
+      if (saya !== putaran) return; catatGalat('reveal dipaksa selesai'); el.hidden = true; delete tunda[item.w.id]; aman(render); putaran++; sedangReveal = false; jalankanReveal();
+    }, tUndi + tKartu + 6000);
+    try {
+      el.hidden = false; el.className = 'reveal';
+      el.innerHTML = '<div class="undi"><div class="cincin"></div><h2>' + (grand ? 'Mengundi Grand Prize…' : 'Mengundi…') + '</h2><p>' + esc(item.sesi.hadiah) + (grand ? '' : ' · ' + esc(item.sesi.toko)) + '</p></div>';
+      aman(function () { Suara.drum(tUndi / 1000); });
+    } catch (e) { catatGalat(e.message); }
     setTimeout(function () {
-      var w = terbaru(item.w.id);
-      if (!w) { el.hidden = true; delete tunda[item.w.id]; render(); return selesai(); }
-      if (grand && ST.mode === 'grand') {
-        el.classList.add('keluar'); setTimeout(function () { el.hidden = true; }, 450);
-        delete tunda[w.id]; render({ gpMuncul: true }); Suara.fanfare(true); konfeti(340, true);
-        setTimeout(function () { konfeti(160); }, 900); setTimeout(selesai, 2600);
-        return;
-      }
-      el.innerHTML = '<div class="kartu-reveal"><div class="mini">' + (item.sesi.foto ? '<img src="' + esc(item.sesi.foto) + '" alt="">' : ikon('hadiah')) + '</div><span class="selamat">Selamat!</span>' +
-        '<div class="nm" id="revNama">' + esc(w.nama) + '</div><div class="hp">' + esc(w.hp) + '</div><span class="pill-toko">' + esc(grand ? 'Grand Prize · ' + item.sesi.hadiah : item.sesi.toko + ' · ' + item.sesi.hadiah) + '</span></div>';
-      pas($('#revNama'), 112, 56); Suara.fanfare(false); konfeti(190);
+      if (saya !== putaran) return;
+      try {
+        var masih = ST && ST.sesi && ST.sesi.id === item.sesi.id, w = terbaru(item.w.id);
+        if (!w) { el.hidden = true; delete tunda[item.w.id]; aman(render); return selesai(); }
+        if (grand && masih && ST.mode === 'grand') {
+          el.classList.add('keluar'); setTimeout(function () { el.hidden = true; }, 450);
+          delete tunda[w.id]; aman(function () { render({ gpMuncul: true }); }); aman(function () { Suara.fanfare(true); konfeti(340, true); });
+          setTimeout(function () { aman(function () { konfeti(160); }); }, 900); setTimeout(selesai, sisa ? 1600 : 2600);
+          return;
+        }
+        el.innerHTML = '<div class="kartu-reveal"><div class="mini">' + (item.sesi.foto ? '<img src="' + esc(item.sesi.foto) + '" alt="">' : ikon('hadiah')) + '</div><span class="selamat">Selamat!</span>' +
+          '<div class="nm" id="revNama">' + esc(w.nama) + '</div><div class="hp">' + esc(w.hp) + '</div><span class="pill-toko">' + esc(grand ? 'Grand Prize · ' + item.sesi.hadiah : item.sesi.toko + ' · ' + item.sesi.hadiah) + '</span></div>';
+        aman(function () { pas($('#revNama'), 112, 56); Suara.fanfare(false); konfeti(sisa ? 120 : 190); });
+      } catch (e) { catatGalat(e.message); }
       setTimeout(function () {
+        if (saya !== putaran) return;
         el.classList.add('keluar');
-        setTimeout(function () { el.hidden = true; delete tunda[w.id]; render({ muncul: w.id }); selesai(); }, 450);
-      }, 4300);
-    }, grand ? 4000 : 2000);
+        setTimeout(function () { el.hidden = true; delete tunda[item.w.id]; aman(function () { render({ muncul: item.w.id }); }); selesai(); }, 400);
+      }, tKartu);
+    }, tUndi);
   }
 
   /* ---------- terima status dari server ---------- */
-  var muatFoto = {};
+  var muatFoto = {}, kunciRender = '';
   function terima(d) {
     ST = d;
     U.terapkanAksen(d.acara.aksen);
@@ -205,35 +227,64 @@
     var setLogo = function (img, url, def) { var u = url || def; if (img.getAttribute('data-src') !== u) { img.setAttribute('data-src', u); img.onerror = function () { img.onerror = null; img.src = def; }; img.src = u; } };
     setLogo(lk, d.acara.logoKiri, LOGO.kiri); setLogo(ln, d.acara.logoKanan, LOGO.kanan);
     (d.foto || []).forEach(function (u) { if (!muatFoto[u]) { muatFoto[u] = new Image(); muatFoto[u].src = u; } });
-    var s = d.sesi;
-    if (s && (s.tipe === 'Undian' || s.tipe === 'Grand Prize')) {
-      s.pemenang.forEach(function (w) {
-        if (dilihat[w.id]) return; dilihat[w.id] = 1;
-        if (!pertama && dimulai && (d.mode === 'sesi' || d.mode === 'grand')) { tunda[w.id] = 1; antre.push({ w: w, sesi: s }); }
-      });
-    }
+    var s = d.sesi, calon = [];
+    (d.baru || []).forEach(function (b) { calon.push(b); });                 // urut waktu, lintas sesi
+    if (s && (s.tipe === 'Undian' || s.tipe === 'Grand Prize')) s.pemenang.forEach(function (w) { calon.push({ w: w, sesi: s }); });
+    calon.forEach(function (c) {
+      if (dilihat[c.w.id]) return; dilihat[c.w.id] = 1;
+      if (!pertama && dimulai) { tunda[c.w.id] = 1; antre.push({ w: c.w, sesi: s && s.id === c.sesi.id ? s : c.sesi }); }
+    });
     Object.keys(tunda).forEach(function (id) { if (!masihAda(id)) delete tunda[id]; });
     pertama = false;
-    if (dimulai) { render(); jalankanReveal(); }
+    var salin = {}; Object.keys(d).forEach(function (x) { if (x !== 'v' && x !== 'ms' && x !== 'cached' && x !== 'tokenBaru') salin[x] = d[x]; });
+    var k = U.hashData([salin, Object.keys(tunda).sort()]);
+    if (dimulai) { if (k !== kunciRender) { kunciRender = k; aman(render); } jalankanReveal(); }
   }
+  var nPoll = 0, terakhirOk = 0, galatTerakhir = '';
+  function catatGalat(m) { galatTerakhir = new Date().toLocaleTimeString('id-ID') + ' ' + m; if (window.console) console.warn('[TV]', m); }
   function ambil() {
-    return API.panggil('layar.state', { v: ST ? ST.v : '' }).then(function (d) { setStatus(true); if (!d.sama) terima(d); }, function () { setStatus(false); });
+    nPoll++;
+    var segar = nPoll % 10 === 0;                                     // tiap ±25 dtk: baca langsung dari Sheets (kebal cache basi)
+    return API.panggil('layar.state', segar ? { _sheet: true } : { v: ST ? ST.v : '' }).then(function (d) {
+      setStatus(true); terakhirOk = Date.now(); if (!d.sama) terima(d); diag();
+    }, function (e) { setStatus(false); catatGalat('koneksi: ' + (e && e.message)); diag(); });
   }
+
+  /* ---------- panel diagnosis (tombol D) ---------- */
+  function diag() {
+    var el = $('#diag'); if (!el || el.hidden) return;
+    var s = ST && ST.sesi;
+    el.textContent = ['Versi  : layar v' + APP_VERSI + (API.versiServer ? ' · server v' + API.versiServer : ''), 'Server : ' + (API.demo ? 'MODE DEMO (config.js kosong)' : 'Apps Script · ' + API.lastMs + ' ms'),
+      'Poll   : #' + nPoll + ' · terakhir sukses ' + (terakhirOk ? Math.round((Date.now() - terakhirOk) / 1000) + ' dtk lalu' : '-'),
+      'Data   : ' + (ST ? ST.v : '-') + ' · mode ' + (ST ? ST.mode : '-'),
+      'Sesi   : ' + (s ? s.urutan + '. ' + s.label + ' · ' + s.pemenang.length + '/' + s.kuota + ' di server' : '-'),
+      'Antrean: ' + antre.length + ' menunggu · ' + (sedangReveal ? 'sedang animasi' : 'diam') + ' · ' + Object.keys(tunda).length + ' ditahan',
+      'Tab    : ' + (document.hidden ? 'TERSEMBUNYI (diperlambat browser)' : 'terlihat'),
+      'Galat  : ' + (galatTerakhir || '-')].join('\n');
+  }
+  setInterval(diag, 1000);
 
   /* ---------- mulai ---------- */
   function mintaWakeLock() { try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }).catch(function () { }); } catch (e) { } }
   document.addEventListener('visibilitychange', function () { if (dimulai && !document.hidden) mintaWakeLock(); });
-  function layarPenuh() { var d = document; if (!d.fullscreenElement) { var r = d.documentElement.requestFullscreen; if (r) r.call(d.documentElement).catch(function () { }); } else if (d.exitFullscreen) d.exitFullscreen(); }
+  function layarPenuh() {
+    try {
+      var d = document, de = d.documentElement;
+      if (!(d.fullscreenElement || d.webkitFullscreenElement)) { var r = de.requestFullscreen || de.webkitRequestFullscreen; if (r) { var pr = r.call(de); if (pr && pr.catch) pr.catch(function () { }); } }
+      else { var x = d.exitFullscreen || d.webkitExitFullscreen; if (x) { var px = x.call(d); if (px && px.catch) px.catch(function () { }); } }
+    } catch (e) { catatGalat('layar penuh: ' + e.message); }
+  }
   function mulai() {
     if (dimulai) return; dimulai = true;
-    Suara.buka(); mintaWakeLock(); if (!document.fullscreenElement) layarPenuh();
-    $('#layarMulai').hidden = true; $('#layarUtama').hidden = false; render();
+    aman(function () { Suara.buka(); }); mintaWakeLock(); layarPenuh();
+    $('#layarMulai').hidden = true; $('#layarUtama').hidden = false; kunciRender = ''; aman(render);
   }
   $('#btnMulai').innerHTML = ikon('putar') + 'Mulai Layar';
   $('#btnMulai').onclick = mulai;
   addEventListener('keydown', function (e) {
     if (e.key === 'f' || e.key === 'F') layarPenuh();
     if (e.key === 'm' || e.key === 'M') { Suara.mati = !Suara.mati; U.toast(Suara.mati ? 'Suara dimatikan' : 'Suara aktif'); }
+    if (e.key === 'd' || e.key === 'D') { var g = $('#diag'); g.hidden = !g.hidden; diag(); }
     if (e.key === 'Enter' && !dimulai) mulai();
   });
 

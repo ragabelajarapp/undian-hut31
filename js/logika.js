@@ -176,6 +176,13 @@ CC.bangunLayar = function () {
     sesi: null, berikut: null, berikutUndian: null, recap: null, rekap: null,
     foto: CC.env.db.all('Hadiah').map(function (h) { return CC.env.fotoUrl(h.fotoId); }).filter(String)
   };
+  // 10 pemenang terbaru dari SEMUA sesi undian: agar layar tetap bisa menampilkan pemenang yang masuk
+  // tepat sebelum operator pindah sesi (layar belum sempat melihatnya di sesi aktif).
+  var rdPeta = {}; jd.forEach(function (r) { rdPeta[r.id] = r; });
+  out.baru = semua.slice(-10).map(function (w) {
+    var r = rdPeta[w.rundownId]; if (!r || !CC.u.isUndian(r.tipe)) return null;
+    return { w: pub(w, (wPer[r.id] || []).indexOf(w)), sesi: info(r) };
+  }).filter(Boolean);
   if (aktif) {
     out.sesi = info(aktif);
     out.sesi.pemenang = (wPer[aktif.id] || []).map(pub);
