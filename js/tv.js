@@ -38,6 +38,13 @@
       src.connect(bp); bp.connect(env); env.connect(trem); trem.connect(c.destination);
       src.start(t); lfo.start(t); src.stop(t + d); lfo.stop(t + d);
     },
+    tik: function (n) {                                              // bunyi pendek tiap angka hitung mundur; angka 1 lebih tinggi
+      if (!this.ctx || this.mati) return;
+      var c = this.ctx, t = c.currentTime + .01, o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.value = n === 1 ? 1046.5 : 784;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.3, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + .22);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .25);
+    },
     fanfare: function (besar) {
       if (!this.ctx || this.mati) return;
       var c = this.ctx, t = c.currentTime + .02, nada = [523.25, 659.25, 783.99, 1046.5];
@@ -184,7 +191,8 @@
     if (document.hidden) { delete tunda[item.w.id]; render(); return jalankanReveal(); }                    // tab tak terlihat: langsung tampil
     sedangReveal = true; var saya = ++putaran;
     var sisa = antre.length, grand = item.sesi.tipe === 'Grand Prize', el = $('#reveal');
-    var tUndi = grand ? (sisa ? 2200 : 4000) : (sisa >= 3 ? 700 : sisa ? 1200 : 2000), tKartu = sisa >= 3 ? 1800 : sisa ? 2800 : 4300;
+    var tik = grand ? (sisa ? 700 : 1200) : (sisa >= 3 ? 400 : sisa ? 650 : 1000);           // hitung mundur 3-2-1, dipercepat bila antrean menumpuk
+    var tUndi = tik * 3, tKartu = sisa >= 3 ? 1800 : sisa ? 2800 : 4300;
     var selesai = function () { if (saya !== putaran) return; clearTimeout(jaga); sedangReveal = false; jalankanReveal(); };
     clearTimeout(jaga);
     jaga = setTimeout(function () {                                   // pengaman: paksa selesai bila sesuatu macet
@@ -192,8 +200,15 @@
     }, tUndi + tKartu + 6000);
     try {
       el.hidden = false; el.className = 'reveal';
-      el.innerHTML = '<div class="undi"><div class="cincin"></div><h2>' + (grand ? 'Mengundi Grand Prize…' : 'Mengundi…') + '</h2><p>' + esc(item.sesi.hadiah) + (grand ? '' : ' · ' + esc(item.sesi.toko)) + '</p></div>';
-      aman(function () { Suara.drum(tUndi / 1000); });
+      el.innerHTML = '<div class="undi">' + (grand ? '<span class="label-gp">' + ikon('mahkota') + 'Grand Prize</span>' : '') + '<div class="hitung" id="hitung"><b>3</b></div><p>' + esc(item.sesi.hadiah) + (grand ? '' : ' · ' + esc(item.sesi.toko)) + '</p></div>';
+      aman(function () { Suara.tik(3); });
+      [2, 1].forEach(function (n, k) {
+        setTimeout(function () {
+          if (saya !== putaran) return;
+          var h = $('#hitung'); if (h) h.innerHTML = '<b>' + n + '</b>';                  // elemen baru = animasi muncul diulang
+          aman(function () { Suara.tik(n); });
+        }, tik * (k + 1));
+      });
     } catch (e) { catatGalat(e.message); }
     setTimeout(function () {
       if (saya !== putaran) return;

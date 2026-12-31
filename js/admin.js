@@ -233,7 +233,7 @@
       var kelas = (r.tipe === 'Jeda' ? 'jeda' : r.tipe === 'Grand Prize' ? 'gp' : '') + (rdSalah[i] ? ' salah' : '');
       var h = hd(r.hadiahId);
       return '<tr class="' + kelas + '" data-i="' + i + '" title="' + esc(rdSalah[i] || '') + '"><td><span class="geser"><span class="pegangan" draggable="true" data-pegang="' + i + '" title="Geser untuk mengurutkan">' + ikon('geser') + '</span><span style="display:grid"><button class="btn" data-naik="' + i + '" aria-label="Naikkan">' + ikon('naik') + '</button><button class="btn" data-turun="' + i + '" aria-label="Turunkan">' + ikon('turun') + '</button></span></span></td>' +
-        '<td><span class="waktu">' + ikon('kunci') + jam(mulai) + '–' + jam(mulai + d) + '</span></td>' +
+        '<td><span class="waktu" title="Dihitung otomatis: jam mulai acara + durasi baris-baris di atasnya">' + ikon('jam') + jam(mulai) + '–' + jam(mulai + d) + '</span></td>' +
         '<td><input class="input" data-f="judul" value="' + esc(r.judul) + '" placeholder="' + (u ? 'Otomatis: nama hadiah' : 'Nama acara') + '" style="min-width:190px"></td>' +
         '<td><select class="input" data-f="tipe"' + (r.jumlah ? ' disabled title="Sudah ada pemenang"' : '') + '>' + opsiTipe(r.tipe) + '</select></td>' +
         '<td>' + (r.tipe === 'Undian' ? '<select class="input" data-f="tokoId" style="min-width:130px">' + opsiToko(r.tokoId) + '</select>' : '<span class="muted">' + (r.tipe === 'Grand Prize' ? 'Semua toko' : '—') + '</span>') + '</td>' +
@@ -247,7 +247,7 @@
     return '<div class="kepala-hal"><div><h1>Editor Rundown Acara</h1><p>Atur urutan sesi undian, durasi, dan hadiah yang tampil di layar TV.</p></div><div class="aksi"><button class="btn" id="btnDraft">' + ikon('segar') + 'Muat draft awal</button><button class="btn utama" id="btnTambahBaris">' + ikon('plus') + 'Tambah baris</button></div></div>' +
       '<div class="panel jam-mulai"><label for="inJamMulai">Jam mulai acara <input class="input angka" type="time" id="inJamMulai" value="' + esc(RD.jamMulai) + '"></label><span class="ringkas">' + ikon('jam') + und + ' sesi undian · ' + pmg + ' pemenang · selesai <b>' + ('0' + Math.floor(selesai / 60)).slice(-2) + '.' + ('0' + (selesai % 60)).slice(-2) + '</b></span></div>' +
       '<div class="panel"><div class="tabel-wadah"><table class="tabel rd-tabel"><thead><tr><th></th><th>Mulai–Selesai</th><th>Acara</th><th>Tipe</th><th>Toko</th><th>Hadiah</th><th>Jumlah pemenang</th><th>Durasi (mnt)</th><th>Catatan</th><th></th></tr></thead><tbody id="rdBody">' + isi + '</tbody></table></div></div>' +
-      '<p class="bantuan">Geser ikon ⋮⋮ atau pakai tombol panah untuk mengubah urutan. Jam mulai & selesai dihitung otomatis dari durasi. Baris yang sudah punya pemenang tidak bisa dihapus.</p>';
+      '<p class="bantuan">Geser ikon ⋮⋮ atau pakai tombol panah untuk mengubah urutan. Jam tiap baris dihitung otomatis dari <b>Jam mulai acara</b> + durasi, jadi tidak pernah bertabrakan. Untuk menggeser jam, ubah jam mulai atau durasi baris di atasnya. Baris yang sudah punya pemenang tidak bisa dihapus.</p>';
   }
   function tandaiKotor() { rdKotor = true; barSimpan(); }
   function rdUlang() { var y = scrollY, f = document.activeElement, fi = f && f.closest && f.closest('tr') ? [f.closest('tr').getAttribute('data-i'), f.getAttribute('data-f')] : null; render(); scrollTo(0, y); if (fi) { var e = $('#rdBody tr[data-i="' + fi[0] + '"] [data-f="' + fi[1] + '"]'); if (e) { e.focus(); try { var n = e.value.length; e.setSelectionRange(n, n); } catch (x) { } } } }
