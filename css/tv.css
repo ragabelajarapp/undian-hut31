@@ -170,3 +170,4 @@ html, body { height: 100%; overflow: hidden; background: var(--bg-tv); }
 /* ruang untuk ekor huruf (g, j, p, q, y) pada teks besar yang dipotong rapi; tata letak tidak bergeser */
 .nama-hadiah, .slot .nama, .gp-kepala h1, .kartu-reveal .nm, .gp-kartu .nm { padding-bottom: .16em; margin-bottom: -.16em; }
 .gp-kartu .nm { max-height: 275px; }
+.bintang { position: relative; top: .3em; font-size: 1.3em; line-height: 0; letter-spacing: .04em; margin-right: .04em; }

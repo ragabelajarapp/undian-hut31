@@ -1,10 +1,10 @@
 /* sw.js — Service worker: aset statis cache-dulu + segarkan di latar; halaman jaringan-dulu
    dengan cadangan offline. Permintaan API Apps Script TIDAK PERNAH di-cache.
    Naikkan VERSI setiap rilis agar HP mengambil berkas terbaru. */
-const VERSI = 'undian31-v1.0.2';
+const VERSI = 'undian31-v1.0.3';
 const ASET = ['./', './index.html', './panitia.html', './tv.html', './admin.html', './manifest.json',
-  './css/base.css?v=1.0.2', './css/panitia.css?v=1.0.2', './css/tv.css?v=1.0.2', './css/admin.css?v=1.0.2',
-  './js/config.js?v=1.0.2', './js/core.js?v=1.0.2', './js/panitia.js?v=1.0.2', './js/tv.js?v=1.0.2', './js/admin.js?v=1.0.2',
+  './css/base.css?v=1.0.3', './css/panitia.css?v=1.0.3', './css/tv.css?v=1.0.3', './css/admin.css?v=1.0.3',
+  './js/config.js?v=1.0.3', './js/core.js?v=1.0.3', './js/panitia.js?v=1.0.3', './js/tv.js?v=1.0.3', './js/admin.js?v=1.0.3',
   './img/logo-kkb.png', './img/logo-aciro.png', './img/icon-192.png', './img/icon-512.png', './img/favicon.png', './img/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSI).then((c) => c.addAll(ASET)).catch(() => {})); self.skipWaiting(); });

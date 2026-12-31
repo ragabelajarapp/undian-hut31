@@ -73,9 +73,10 @@
   function render() {
     if (!B) return;
     kepala();
-    var k = $('#konten');
+    var k = $('#konten'), g0 = $('#rdGulir'), gs = g0 ? g0.scrollTop : 0;
     k.innerHTML = hal === 'rundown' ? halRundown() : hal === 'hadiah' ? halHadiah() : hal === 'toko' ? halToko() : hal === 'pengaturan' ? halPengaturan() : halPemenang();
     pasang[hal] && pasang[hal]();
+    var g1 = $('#rdGulir'); if (g1 && g0) g1.scrollTop = gs;
     barSimpan();
   }
   $('#btnMenu').innerHTML = ikon('menu'); $('#btnMenu').onclick = function () { $('#sidebar').classList.toggle('buka'); };
@@ -232,27 +233,47 @@
       var jam = function (m) { m = ((m % 1440) + 1440) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + '.' + ('0' + (m % 60)).slice(-2); };
       var kelas = (r.tipe === 'Jeda' ? 'jeda' : r.tipe === 'Grand Prize' ? 'gp' : '') + (rdSalah[i] ? ' salah' : '');
       var h = hd(r.hadiahId);
-      return '<tr class="' + kelas + '" data-i="' + i + '" title="' + esc(rdSalah[i] || '') + '"><td><span class="geser"><span class="pegangan" draggable="true" data-pegang="' + i + '" title="Geser untuk mengurutkan">' + ikon('geser') + '</span><span style="display:grid"><button class="btn" data-naik="' + i + '" aria-label="Naikkan">' + ikon('naik') + '</button><button class="btn" data-turun="' + i + '" aria-label="Turunkan">' + ikon('turun') + '</button></span></span></td>' +
+      return '<tr class="' + kelas + '" data-i="' + i + '" title="' + esc(rdSalah[i] || '') + '"><td><span class="geser"><span class="pegangan" draggable="true" data-pegang="' + i + '" title="Geser untuk mengurutkan">' + ikon('geser') + '</span><span class="panah"><button class="btn" data-naik="' + i + '" aria-label="Naikkan" title="Naikkan">' + ikon('naik') + '</button><button class="btn" data-turun="' + i + '" aria-label="Turunkan" title="Turunkan">' + ikon('turun') + '</button></span></span></td>' +
         '<td><span class="waktu" title="Dihitung otomatis: jam mulai acara + durasi baris-baris di atasnya">' + ikon('jam') + jam(mulai) + '–' + jam(mulai + d) + '</span></td>' +
-        '<td><input class="input" data-f="judul" value="' + esc(r.judul) + '" placeholder="' + (u ? 'Otomatis: nama hadiah' : 'Nama acara') + '" style="min-width:190px"></td>' +
+        '<td><input class="input" data-f="judul" value="' + esc(r.judul) + '" placeholder="' + (u ? 'Otomatis: nama hadiah' : 'Nama acara') + '" title="' + esc(r.judul) + '"></td>' +
         '<td><select class="input" data-f="tipe"' + (r.jumlah ? ' disabled title="Sudah ada pemenang"' : '') + '>' + opsiTipe(r.tipe) + '</select></td>' +
-        '<td>' + (r.tipe === 'Undian' ? '<select class="input" data-f="tokoId" style="min-width:130px">' + opsiToko(r.tokoId) + '</select>' : '<span class="muted">' + (r.tipe === 'Grand Prize' ? 'Semua toko' : '—') + '</span>') + '</td>' +
-        '<td>' + (u ? '<div style="display:flex;gap:6px;align-items:center">' + (h && h.foto ? '<img src="' + esc(h.foto) + '" alt="" style="width:30px;height:30px;border-radius:6px;object-fit:cover">' : '') + '<select class="input" data-f="hadiahId" style="min-width:150px">' + opsiHadiah(r.hadiahId, r.tipe === 'Grand Prize') + '</select></div>' : '<span class="muted">—</span>') + '</td>' +
-        '<td>' + (u ? '<span class="stepper"><button type="button" data-step="-1" aria-label="Kurangi">' + ikon('minus') + '</button><input data-f="kuota" inputmode="numeric" value="' + esc(r.kuota) + '" aria-label="Jumlah pemenang"><button type="button" data-step="1" aria-label="Tambah">' + ikon('plus') + '</button></span>' + (r.jumlah ? '<div class="bantuan">' + r.jumlah + ' tercatat</div>' : '') : '<span class="muted">—</span>') + '</td>' +
-        '<td><input class="input angka" data-f="durasi" inputmode="numeric" value="' + esc(r.durasi) + '" style="width:72px"></td>' +
-        '<td><input class="input" data-f="catatan" value="' + esc(r.catatan) + '" placeholder="Catatan" style="min-width:150px"></td>' +
+        '<td>' + (r.tipe === 'Undian' ? '<select class="input" data-f="tokoId">' + opsiToko(r.tokoId) + '</select>' : '<span class="muted">' + (r.tipe === 'Grand Prize' ? 'Semua toko' : '—') + '</span>') + '</td>' +
+        '<td>' + (u ? '<div class="hd-sel">' + (h && h.foto ? '<img src="' + esc(h.foto) + '" alt="">' : '') + '<select class="input" data-f="hadiahId">' + opsiHadiah(r.hadiahId, r.tipe === 'Grand Prize') + '</select></div>' : '<span class="muted">—</span>') + '</td>' +
+        '<td>' + (u ? '<span class="stepper"><button type="button" data-step="-1" aria-label="Kurangi">' + ikon('minus') + '</button><input data-f="kuota" inputmode="numeric" value="' + esc(r.kuota) + '" aria-label="Jumlah pemenang"><button type="button" data-step="1" aria-label="Tambah">' + ikon('plus') + '</button></span>' + (r.jumlah ? '<span class="tercatat">' + r.jumlah + ' tercatat</span>' : '') : '<span class="muted">—</span>') + '</td>' +
+        '<td><input class="input angka" data-f="durasi" inputmode="numeric" value="' + esc(r.durasi) + '" aria-label="Durasi menit"></td>' +
+        '<td><input class="input" data-f="catatan" value="' + esc(r.catatan) + '" placeholder="Catatan" title="' + esc(r.catatan) + '"></td>' +
         '<td><button class="btn ikon-saja" data-hapus="' + i + '" aria-label="Hapus baris"' + (r.jumlah ? ' disabled title="Sudah ada pemenang"' : '') + '>' + ikon('sampah') + '</button></td></tr>';
     }).join('');
     var selesai = ((t % 1440) + 1440) % 1440;
-    return '<div class="kepala-hal"><div><h1>Editor Rundown Acara</h1><p>Atur urutan sesi undian, durasi, dan hadiah yang tampil di layar TV.</p></div><div class="aksi"><button class="btn" id="btnDraft">' + ikon('segar') + 'Muat draft awal</button><button class="btn utama" id="btnTambahBaris">' + ikon('plus') + 'Tambah baris</button></div></div>' +
-      '<div class="panel jam-mulai"><label for="inJamMulai">Jam mulai acara <input class="input angka" type="time" id="inJamMulai" value="' + esc(RD.jamMulai) + '"></label><span class="ringkas">' + ikon('jam') + und + ' sesi undian · ' + pmg + ' pemenang · selesai <b>' + ('0' + Math.floor(selesai / 60)).slice(-2) + '.' + ('0' + (selesai % 60)).slice(-2) + '</b></span></div>' +
-      '<div class="panel"><div class="tabel-wadah"><table class="tabel rd-tabel"><thead><tr><th></th><th>Mulai–Selesai</th><th>Acara</th><th>Tipe</th><th>Toko</th><th>Hadiah</th><th>Jumlah pemenang</th><th>Durasi (mnt)</th><th>Catatan</th><th></th></tr></thead><tbody id="rdBody">' + isi + '</tbody></table></div></div>' +
-      '<p class="bantuan">Geser ikon ⋮⋮ atau pakai tombol panah untuk mengubah urutan. Jam tiap baris dihitung otomatis dari <b>Jam mulai acara</b> + durasi, jadi tidak pernah bertabrakan. Untuk menggeser jam, ubah jam mulai atau durasi baris di atasnya. Baris yang sudah punya pemenang tidak bisa dihapus.</p>';
+    return '<div class="kepala-hal"><div><h1>Editor Rundown Acara</h1><p>Jam dihitung otomatis dari jam mulai + durasi. <b>Enter</b>: baris bawah · <b>Shift+Enter</b>: baris atas.</p></div></div>' +
+      '<div class="panel rd-alat"><label for="inJamMulai">Jam mulai acara <input class="input angka" type="time" id="inJamMulai" value="' + esc(RD.jamMulai) + '"></label><span class="ringkas">' + ikon('jam') + und + ' sesi · ' + pmg + ' pemenang · selesai <b>' + ('0' + Math.floor(selesai / 60)).slice(-2) + '.' + ('0' + (selesai % 60)).slice(-2) + '</b></span>' +
+      '<span class="aksi"><button class="btn" id="btnDraft">' + ikon('segar') + 'Muat draft awal</button><button class="btn utama" id="btnTambahBaris">' + ikon('plus') + 'Tambah baris</button></span></div>' +
+      '<div class="panel rd-panel"><div class="rd-gulir" id="rdGulir"><table class="tabel rd-tabel"><thead><tr><th></th><th>Jam</th><th>Acara</th><th>Tipe</th><th>Toko</th><th>Hadiah</th><th title="Jumlah pemenang">Pemenang</th><th title="Durasi dalam menit">Menit</th><th>Catatan</th><th></th></tr></thead><tbody id="rdBody">' + isi + '</tbody></table></div></div>';
   }
+  /* tinggi area tabel: kepala + 8 baris pertama, dibatasi tinggi layar agar halaman tidak perlu digulir */
+  function aturTinggiRd() {
+    var g = $('#rdGulir'); if (!g) return;
+    var kepalaT = $('thead', g).offsetHeight, baris = $$('#rdBody > tr', g), h = kepalaT + 2;
+    baris.slice(0, 8).forEach(function (tr) { h += tr.offsetHeight; });
+    var atas = g.getBoundingClientRect().top, ruang = innerHeight - atas - 24 - 76;              // 76 = bilah "Simpan perubahan"
+    var minimal = kepalaT + (baris[0] ? baris[0].offsetHeight * 4 : 0);
+    g.style.maxHeight = Math.max(minimal, Math.min(h, ruang)) + 'px';
+  }
+  addEventListener('resize', U.debounce(function () { if (hal === 'rundown') aturTinggiRd(); }, 150));
   function tandaiKotor() { rdKotor = true; barSimpan(); }
   function rdUlang() { var y = scrollY, f = document.activeElement, fi = f && f.closest && f.closest('tr') ? [f.closest('tr').getAttribute('data-i'), f.getAttribute('data-f')] : null; render(); scrollTo(0, y); if (fi) { var e = $('#rdBody tr[data-i="' + fi[0] + '"] [data-f="' + fi[1] + '"]'); if (e) { e.focus(); try { var n = e.value.length; e.setSelectionRange(n, n); } catch (x) { } } } }
   pasang.rundown = function () {
     var body = $('#rdBody'), dragI = null;
+    aturTinggiRd(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(aturTinggiRd);
+    body.onkeydown = function (e) {                                       // Enter / Shift+Enter: pindah ke kolom yang sama di baris bawah / atas
+      if (e.key !== 'Enter' || e.isComposing) return;
+      var el = e.target, f = el.getAttribute && el.getAttribute('data-f'); if (!f || el.tagName !== 'INPUT') return;
+      e.preventDefault();
+      var tr = el.closest('tr'), arah = e.shiftKey ? 'previousElementSibling' : 'nextElementSibling', t = null;
+      for (var x = tr[arah]; x && !t; x = x[arah]) t = x.querySelector('[data-f="' + f + '"]');
+      if (!t) { el.blur(); return; }
+      t.focus(); try { t.select(); } catch (er) { }
+    };
     $('#inJamMulai').onchange = function () { if (/^\d{2}:\d{2}$/.test(this.value)) { RD.jamMulai = this.value; tandaiKotor(); rdUlang(); } };
     body.oninput = function (e) {
       var f = e.target.getAttribute('data-f'); if (!f) return; var i = +e.target.closest('tr').getAttribute('data-i'), r = RD.rows[i];
@@ -278,7 +299,7 @@
     body.addEventListener('dragover', function (e) { if (dragI === null) return; e.preventDefault(); var tr = e.target.closest('tr'); $$('.drop-atas', body).forEach(function (x) { x.classList.remove('drop-atas'); }); if (tr) tr.classList.add('drop-atas'); });
     body.addEventListener('drop', function (e) { e.preventDefault(); var tr = e.target.closest('tr'); if (tr && dragI !== null) pindahBaris(dragI, +tr.getAttribute('data-i')); dragI = null; });
     body.addEventListener('dragend', function () { dragI = null; $$('.drop-atas', body).forEach(function (x) { x.classList.remove('drop-atas'); }); });
-    $('#btnTambahBaris').onclick = function () { var akhir = RD.rows[RD.rows.length - 1] || {}; RD.rows.push({ id: '', tipe: 'Undian', judul: '', tokoId: akhir.tokoId || (B.toko[0] || {}).id || '', hadiahId: '', kuota: 1, durasi: 5, catatan: '', jumlah: 0 }); tandaiKotor(); rdUlang(); setTimeout(function () { var l = $('#rdBody tr:last-child [data-f="hadiahId"]'); if (l) { l.scrollIntoView({ block: 'center' }); l.focus(); } }, 30); };
+    $('#btnTambahBaris').onclick = function () { var akhir = RD.rows[RD.rows.length - 1] || {}; RD.rows.push({ id: '', tipe: 'Undian', judul: '', tokoId: akhir.tokoId || (B.toko[0] || {}).id || '', hadiahId: '', kuota: 1, durasi: 5, catatan: '', jumlah: 0 }); tandaiKotor(); rdUlang(); setTimeout(function () { var g = $('#rdGulir'); if (g) g.scrollTop = g.scrollHeight; var l = $('#rdBody tr:last-child [data-f="hadiahId"]'); if (l) l.focus({ preventScroll: true }); }, 30); };
     $('#btnDraft').onclick = function () {
       U.dialog({ ikon: 'segar', judul: 'Muat draft awal?', isi: '<p>Rundown diganti dengan draft awal panitia (39 baris, 32 sesi undian, 74 pemenang). Hanya bisa bila belum ada pemenang.</p>', ya: 'Muat draft',
         saatYa: function () { return tulis('rundown.draft').then(function () { rdKotor = false; RD = null; render(); U.toast('Draft awal dimuat.', 'ok'); }, function (er) { U.toast(er.message, 'bad', 6000); return false; }); } });
@@ -298,7 +319,7 @@
     return !Object.keys(rdSalah).length;
   }
   function simpanRundown(btn) {
-    if (!validasiRundown()) { rdUlang(); var k = Object.keys(rdSalah)[0]; U.toast('Baris ' + (+k + 1) + ': ' + rdSalah[k], 'bad', 5000); var tr = $('#rdBody tr[data-i="' + k + '"]'); if (tr) tr.scrollIntoView({ block: 'center' }); return; }
+    if (!validasiRundown()) { rdUlang(); var k = Object.keys(rdSalah)[0]; U.toast('Baris ' + (+k + 1) + ': ' + rdSalah[k], 'bad', 5000); var tr = $('#rdBody tr[data-i="' + k + '"]'); if (tr) tr.scrollIntoView({ block: 'nearest' }); return; }
     btn.setAttribute('aria-busy', 'true');
     tulis('rundown.simpan', { jamMulai: RD.jamMulai, rows: RD.rows }).then(function (d) { rdKotor = false; RD = null; render(); U.toast('Rundown tersimpan (' + d.jumlah + ' baris). Layar TV & HP panitia ikut diperbarui.', 'ok'); }, function (er) { btn.removeAttribute('aria-busy'); U.toast(er.message, 'bad', 7000); });
   }

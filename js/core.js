@@ -4,7 +4,7 @@
 (function (w) {
   'use strict';
   var CFG = w.CONFIG || {};
-  var VERSI = '1.0.2';
+  var VERSI = '1.0.3';
 
   /* ---------- Utilitas ---------- */
   var U = {
@@ -21,7 +21,7 @@
     normHp: function (raw) { var s = String(raw || '').replace(/[^\d+]/g, '').replace(/^\+/, '').replace(/\D/g, ''); if (s.indexOf('62') === 0) s = '0' + s.slice(2); else if (s.indexOf('8') === 0) s = '0' + s; return s; },
     hpValid: function (s) { return /^08\d{8,11}$/.test(s); },
     formatHp: function (raw) { var d = String(raw || '').replace(/[^\d+]/g, ''); var plus = d.charAt(0) === '+'; d = d.replace(/\D/g, '').slice(0, 15); var g = d.match(/.{1,4}/g) || []; return (plus ? '+' : '') + g.join(' '); },
-    sensor: function (hp) { var d = String(hp || '').replace(/\D/g, ''); if (d.length < 6) return d; var s = Math.floor((d.length - 3) / 2), m = d.slice(0, s) + '•••' + d.slice(s + 3); return m.match(/.{1,4}/g).join(' '); },
+    sensor: function (hp) { var d = String(hp || '').replace(/\D/g, ''); if (d.length < 6) return d; var s = Math.floor((d.length - 3) / 2), m = d.slice(0, s) + '***' + d.slice(s + 3); return m.match(/.{1,4}/g).join(' '); },
     persen: function (a, b) { return b ? Math.round(a / b * 100) : 0; },
     terapkanAksen: function (hex) {
       if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return;

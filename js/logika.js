@@ -68,7 +68,7 @@ CC.u = {
   sensor: function (hp) {
     var d = String(hp || '').replace(/\D/g, '');
     if (d.length < 6) return d;
-    var s = Math.floor((d.length - 3) / 2), m = d.slice(0, s) + '•••' + d.slice(s + 3);
+    var s = Math.floor((d.length - 3) / 2), m = d.slice(0, s) + '***' + d.slice(s + 3);
     return m.match(/.{1,4}/g).join(' ');
   },
   menit: function (hhmm) { var m = String(hhmm || '09:00').match(/(\d{1,2})[:.](\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : 540; },
@@ -159,7 +159,7 @@ CC.bangunLayar = function () {
   var idx = CC.aktifIdx(set, jd), aktif = idx >= 0 ? jd[idx] : null;
   var semua = CC.pemenangAktif().slice().sort(urutWaktu_);
   var wPer = {}; semua.forEach(function (w) { (wPer[w.rundownId] = wPer[w.rundownId] || []).push(w); });
-  var pub = function (w, i) { return { id: w.id, no: i + 1, nama: w.nama, hp: w.hpSensor, hadiah: w.hadiah, asal: w.asalToko, toko: w.toko }; };
+  var pub = function (w, i) { return { id: w.id, no: i + 1, nama: w.nama, hp: w.hp ? CC.u.sensor(w.hp) : w.hpSensor, hadiah: w.hadiah, asal: w.asalToko, toko: w.toko }; };
   var info = function (r) {
     if (!r) return null;
     var h = hd[r.hadiahId], t = tk[r.tokoId];

@@ -89,6 +89,9 @@
     if (!el) return; var s = maks; el.style.fontSize = s + 'px';
     while (s > min && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2)) { s -= 4; el.style.fontSize = s + 'px'; }
   }
+  function hpTv(hp) {                                                // nomor tersensor: bintang, diturunkan sedikit agar sejajar angka (data lama "•••" ikut jadi bintang)
+    return esc(hp).replace(/[•*]+/g, function (m) { return '<span class="bintang">' + new Array(m.length + 1).join('*') + '</span>'; });
+  }
   function foto(url) { return url ? '<img src="' + esc(url) + '" alt="">' : '<div class="ganti">' + ikon('hadiah') + '<span>Foto hadiah</span></div>'; }
   function labelUndian(r) { return !r ? '' : r.tipe === 'Grand Prize' ? '<b>Grand Prize · ' + esc(r.hadiah) + '</b>' : '<b>' + esc(r.hadiah) + '</b> · ' + esc(r.toko); }
   function labelBaris(r) { return !r ? '' : r.tipe === 'Undian' ? 'Undian ' + esc(r.toko) : r.tipe === 'Grand Prize' ? 'Grand Prize · ' + esc(r.hadiah) : esc(r.judul); }
@@ -107,7 +110,7 @@
       var n = Math.max(1, s.kuota, tampil.length), slot = '';
       for (var i = 0; i < n; i++) {
         var w = tampil[i];
-        slot += w ? '<div class="slot isi-slot' + (o.muncul === w.id ? ' muncul' : '') + '"><span class="no">' + (i + 1) + '</span><div class="teks"><div class="nama">' + esc(w.nama) + '</div><div class="hp">' + esc(w.hp) + '</div></div></div>'
+        slot += w ? '<div class="slot isi-slot' + (o.muncul === w.id ? ' muncul' : '') + '"><span class="no">' + (i + 1) + '</span><div class="teks"><div class="nama">' + esc(w.nama) + '</div><div class="hp">' + hpTv(w.hp) + '</div></div></div>'
           : '<div class="slot kosong"><span class="no">' + (i + 1) + '</span><div class="teks"><div class="label-kosong">Pemenang ' + (i + 1) + '</div></div><span class="tanya">?</span></div>';
       }
       html = '<div class="sesi-grid"><section class="kartu-hadiah"><div class="foto-hadiah">' + foto(s.foto) + '</div><h2 class="nama-hadiah">' + esc(s.hadiah || s.judul) + '</h2>' +
@@ -118,13 +121,13 @@
       var g = s.pemenang.filter(function (w) { return !tunda[w.id]; })[0];
       html = '<div class="gp-kepala"><div class="label">' + ikon('mahkota') + 'Grand Prize</div><h1 id="gpJudul">' + esc(s.hadiah || s.judul) + '</h1></div>' +
         '<div class="gp-kartu' + (o.gpMuncul ? ' muncul' : '') + '"><div class="foto">' + (s.foto ? '<img src="' + esc(s.foto) + '" alt="">' : ikon('hadiah')) + '</div><div class="info">' +
-        (g ? '<div class="label-info">Pemenang Utama</div><div class="nm" id="gpNama">' + esc(g.nama) + '</div><div class="hp">' + esc(g.hp) + '</div>' + (g.asal ? '<div class="asal">' + ikon('toko') + 'Asal: ' + esc(g.asal) + '</div>' : '')
+        (g ? '<div class="label-info">Pemenang Utama</div><div class="nm" id="gpNama">' + esc(g.nama) + '</div><div class="hp">' + hpTv(g.hp) + '</div>' + (g.asal ? '<div class="asal">' + ikon('toko') + 'Asal: ' + esc(g.asal) + '</div>' : '')
           : '<div class="tanya">?</div><div class="tunggu">Siapa pemenangnya?</div><div class="label-info">Diundi dari semua toko</div>') + '</div></div>';
       isi.style.cssText = 'top:0;bottom:0;left:0;right:0';
       bw = '<span class="kiri">' + (ST.berikutUndian ? 'Berikutnya: ' + labelUndian(ST.berikutUndian) : 'Puncak acara') + '</span><span>' + esc(s.mulai) + '–' + esc(s.selesai) + ' · Diundi dari semua toko</span>';
     } else if (m === 'jeda') {
       var nx = ST.berikutUndian, rc = ST.recap, kembali = s ? s.selesai : '';
-      var kartu = rc && rc.pemenang.length ? rc.pemenang.map(function (w) { return '<div class="kartu-recap"><span class="pill tint">' + esc(w.hadiah) + '</span><div class="nm">' + esc(w.nama) + '</div><div class="hp">' + esc(w.hp) + '</div></div>'; }).join('') : '';
+      var kartu = rc && rc.pemenang.length ? rc.pemenang.map(function (w) { return '<div class="kartu-recap"><span class="pill tint">' + esc(w.hadiah) + '</span><div class="nm">' + esc(w.nama) + '</div><div class="hp">' + hpTv(w.hp) + '</div></div>'; }).join('') : '';
       html = '<div class="jeda"><div class="kepala"><div><h1>' + esc(s ? s.judul : 'Jeda') + '</h1><div class="sub">Acara dilanjutkan pukul ' + esc(kembali) + '</div></div>' +
         (nx ? '<span class="pill-besar">' + ikon('jam') + 'Sesi berikutnya ' + esc(nx.mulai) + ' · ' + esc(nx.tipe === 'Grand Prize' ? 'Grand Prize' : nx.toko) + '</span>' : '') + '</div>' +
         (kartu ? '<div class="recap"><div class="judul-recap"><span>' + ikon('piala') + 'Pemenang ' + esc(rc.toko) + '</span><span class="pill abu" style="font-size:20px;padding:6px 16px">' + rc.pemenang.length + ' pemenang</span></div>' +
@@ -133,11 +136,11 @@
       bw = '<span class="kiri">' + (nx ? 'Berikutnya: ' + labelUndian(nx) : '') + '</span><span>Kembali pukul ' + esc(kembali) + '</span>';
     } else if (m === 'rekap') {
       var rk = ST.rekap || { grand: [], toko: [] };
-      var gp = rk.grand.length ? '<div class="grid-gp">' + rk.grand.map(function (w) { return '<div class="kartu-gp"><div class="atas-gp"><span class="pill tint">' + ikon('mahkota') + 'Grand Prize</span>' + (w.asal ? '<span class="pill kuning">' + esc(w.asal) + '</span>' : '') + '</div><div class="hd">' + esc(w.hadiah) + '</div><div class="nm">' + esc(w.nama) + '</div><div class="hp">' + esc(w.hp) + '</div></div>'; }).join('') + '</div>' : '<div></div>';
+      var gp = rk.grand.length ? '<div class="grid-gp">' + rk.grand.map(function (w) { return '<div class="kartu-gp"><div class="atas-gp"><span class="pill tint">' + ikon('mahkota') + 'Grand Prize</span>' + (w.asal ? '<span class="pill kuning">' + esc(w.asal) + '</span>' : '') + '</div><div class="hd">' + esc(w.hadiah) + '</div><div class="nm">' + esc(w.nama) + '</div><div class="hp">' + hpTv(w.hp) + '</div></div>'; }).join('') + '</div>' : '<div></div>';
       var kol = rk.toko.map(function (t) {
         var grup = {}, urut = []; t.pemenang.forEach(function (w) { if (!grup[w.hadiah]) { grup[w.hadiah] = []; urut.push(w.hadiah); } grup[w.hadiah].push(w); });
         return '<div class="kol"><div class="kepala-kol"><span class="pill-toko">' + esc(t.toko) + '</span><small>' + t.pemenang.length + ' pemenang</small></div><div class="gulir"><div class="isi-kol">' +
-          (urut.length ? urut.map(function (h) { return '<div class="sub-hd">' + esc(h) + '</div>' + grup[h].map(function (w) { return '<div class="baris"><b>' + esc(w.nama) + '</b><span>' + esc(w.hp) + '</span></div>'; }).join(''); }).join('') : '<div class="muted" style="font-size:20px;padding:12px 0">Belum ada pemenang</div>') + '</div></div></div>';
+          (urut.length ? urut.map(function (h) { return '<div class="sub-hd">' + esc(h) + '</div>' + grup[h].map(function (w) { return '<div class="baris"><b>' + esc(w.nama) + '</b><span>' + hpTv(w.hp) + '</span></div>'; }).join(''); }).join('') : '<div class="muted" style="font-size:20px;padding:12px 0">Belum ada pemenang</div>') + '</div></div></div>';
       }).join('');
       html = '<div class="rekap"><div class="kepala"><h1>Para Pemenang ' + esc(ST.acara.namaAcara.replace(/ Koperasi.*$/, '')) + '</h1><span class="pill tint" style="font-size:22px;padding:8px 20px">' + ikon('piala') + 'Rekapitulasi Akhir</span></div>' + gp +
         '<div class="kolom-toko" style="grid-template-columns:repeat(' + Math.max(1, rk.toko.length) + ',1fr)">' + kol + '</div></div>';
@@ -222,7 +225,7 @@
           return;
         }
         el.innerHTML = '<div class="kartu-reveal"><div class="mini">' + (item.sesi.foto ? '<img src="' + esc(item.sesi.foto) + '" alt="">' : ikon('hadiah')) + '</div><span class="selamat">Selamat!</span>' +
-          '<div class="nm" id="revNama">' + esc(w.nama) + '</div><div class="hp">' + esc(w.hp) + '</div><span class="pill-toko">' + esc(grand ? 'Grand Prize · ' + item.sesi.hadiah : item.sesi.toko + ' · ' + item.sesi.hadiah) + '</span></div>';
+          '<div class="nm" id="revNama">' + esc(w.nama) + '</div><div class="hp">' + hpTv(w.hp) + '</div><span class="pill-toko">' + esc(grand ? 'Grand Prize · ' + item.sesi.hadiah : item.sesi.toko + ' · ' + item.sesi.hadiah) + '</span></div>';
         aman(function () { pas($('#revNama'), 112, 56); Suara.fanfare(false); konfeti(sisa ? 120 : 190); });
       } catch (e) { catatGalat(e.message); }
       setTimeout(function () {
