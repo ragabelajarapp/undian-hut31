@@ -1,0 +1,17 @@
+{
+  "name": "Panitia Undian HUT ke-31 Koperasi Karya Bersama",
+  "short_name": "Undian KKB",
+  "description": "Catat pemenang undian HUT ke-31 dan tampilkan langsung di layar TV.",
+  "lang": "id",
+  "start_url": "./panitia.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    { "src": "./img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Panitia Undian HUT ke-31 · KKB</title>
+  <meta name="description" content="Aplikasi panitia untuk mencatat pemenang undian HUT ke-31 Koperasi Karya Bersama.">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Undian KKB">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./img/favicon.png">
+  <link rel="apple-touch-icon" href="./img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="./css/base.css?v=1.0.0">
+  <link rel="stylesheet" href="./css/panitia.css?v=1.0.0">
+</head>
+<body>
+  <div id="spanduk"></div>
+  <div class="app">
+    <section class="login" id="layarLogin" hidden>
+      <div class="login-logo"><img src="./img/logo-kkb.png" alt="Koperasi Karya Bersama"><img src="./img/logo-aciro.png" alt="aciro"></div>
+      <div class="login-judul">
+        <h1>Panitia Undian HUT ke-31</h1>
+        <p>Masukkan 6 digit PIN panitia atau operator</p>
+      </div>
+      <div class="pin-titik" id="pinTitik" aria-live="polite"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="pesan-salah login-salah" id="loginSalah"></div>
+      <div class="papan" id="papan"></div>
+      <button class="btn utama besar penuh" id="btnMasuk" type="button">Masuk</button>
+      <div class="login-bawah">
+        <button class="btn hantu kecil" id="btnPasang" type="button" hidden></button>
+        <div id="pinDemo" class="bantuan" hidden></div>
+      </div>
+    </section>
+
+    <section class="isi-app" id="layarApp" hidden>
+      <header class="bar-atas">
+        <img src="./img/logo-kkb.png" alt="KKB" class="logo-kecil">
+        <button class="pill kuning peran" id="pillPeran" type="button"><span class="titik hijau" id="titikKoneksi"></span><span id="namaPeran">Panitia</span></button>
+        <span class="spasi"></span>
+        <img src="./img/logo-aciro.png" alt="aciro" class="logo-aciro">
+      </header>
+      <div class="antrean" id="antreanInfo" hidden></div>
+      <main class="hal" id="hal"></main>
+      <nav class="tab-bar" id="tabBar" aria-label="Menu utama"></nav>
+    </section>
+  </div>
+  <script src="./js/config.js?v=1.0.0"></script>
+  <script src="./js/core.js?v=1.0.0"></script>
+  <script src="./js/panitia.js?v=1.0.0"></script>
+</body>
+</html>

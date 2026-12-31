@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Layar Undian HUT ke-31 · Koperasi Karya Bersama</title>
+  <meta name="theme-color" content="#FAFAF7">
+  <link rel="icon" href="./img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="./css/base.css?v=1.0.0">
+  <link rel="stylesheet" href="./css/tv.css?v=1.0.0">
+</head>
+<body>
+  <div class="wadah">
+    <div class="panggung" id="panggung">
+      <section class="layar mulai" id="layarMulai">
+        <div class="pojok"><span class="status-pill" id="statusMulai"><span class="titik oranye"></span>Menghubungkan…</span></div>
+        <div class="tengah">
+          <img src="./img/logo-kkb.png" alt="Koperasi Karya Bersama">
+          <h1>Layar Undian HUT ke-31</h1>
+          <button class="btn utama" id="btnMulai" type="button"></button>
+          <p>Klik sekali untuk mengaktifkan suara &amp; layar penuh. Tekan <b>F</b> untuk keluar/masuk layar penuh.</p>
+        </div>
+        <div class="catatan-demo" id="catatanDemo" hidden><span class="pill tint" style="font-size:20px;padding:8px 18px">Mode demo — data hanya di browser ini</span></div>
+      </section>
+
+      <section class="layar" id="layarUtama" hidden>
+        <div id="pita"></div>
+        <header class="atas">
+          <span class="chip-logo"><img class="logo-kiri" id="logoKiri" src="./img/logo-kkb.png" alt="Koperasi Karya Bersama"></span>
+          <div class="judul" id="judulAtas">HUT ke-31 Koperasi Karya Bersama</div>
+          <span class="chip-logo"><img class="logo-kanan" id="logoKanan" src="./img/logo-aciro.png" alt="aciro"></span>
+          <span class="sep"></span>
+          <span class="jam angka" id="jam">--.--</span>
+          <span class="status-pill" id="status"><span class="titik hijau"></span>Terhubung</span>
+        </header>
+        <main class="isi" id="isi"></main>
+        <footer class="bawah" id="bawah"></footer>
+      </section>
+
+      <div class="reveal" id="reveal" hidden></div>
+      <canvas id="konfeti" width="1920" height="1080"></canvas>
+    </div>
+  </div>
+  <script src="./js/config.js?v=1.0.0"></script>
+  <script src="./js/core.js?v=1.0.0"></script>
+  <script src="./js/tv.js?v=1.0.0"></script>
+</body>
+</html>

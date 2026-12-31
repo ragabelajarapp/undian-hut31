@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Undian HUT ke-31 · Koperasi Karya Bersama</title>
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./img/favicon.png">
+  <link rel="apple-touch-icon" href="./img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="./css/base.css?v=1.0.0">
+  <style>
+    body { background: var(--bg-tv); min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
+    .wrap { width: min(880px, 100%); display: grid; gap: 28px; }
+    .kepala { display: flex; justify-content: space-between; align-items: center; }
+    .kepala img:first-child { height: 56px; } .kepala img:last-child { height: 34px; }
+    h1 { margin: 0; font-size: clamp(28px, 5vw, 44px); letter-spacing: -.02em; line-height: 1.1; }
+    h1 span { background: var(--aksen); padding: 0 .15em; border-radius: 8px; }
+    p.lead { margin: 10px 0 0; color: var(--ink2); font-size: 17px; }
+    .pilih { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .pilih a { background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 22px; text-decoration: none; display: grid; gap: 10px; transition: transform .15s, box-shadow .15s; }
+    .pilih a:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,.09); }
+    .pilih .bulat { width: 52px; height: 52px; border-radius: 14px; background: var(--aksen-tint); color: var(--emas); display: grid; place-items: center; }
+    .pilih .bulat .ikon { width: 26px; height: 26px; }
+    .pilih b { font-size: 19px; } .pilih small { color: var(--ink2); font-size: 14px; line-height: 1.45; }
+    .status { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--ink2); }
+    @media (max-width: 720px) { .pilih { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="kepala"><img src="./img/logo-kkb.png" alt="Koperasi Karya Bersama"><img src="./img/logo-aciro.png" alt="aciro"></div>
+    <div><h1>Undian Hadiah <span>HUT ke-31</span><br>Koperasi Karya Bersama</h1><p class="lead">Pilih tampilan yang ingin dibuka.</p></div>
+    <nav class="pilih" id="pilih"></nav>
+    <div class="status" id="status"></div>
+  </main>
+  <script src="./js/config.js?v=1.0.0"></script>
+  <script src="./js/core.js?v=1.0.0"></script>
+  <script>
+    var item = [['tv.html', 'tv', 'Layar TV', 'Buka di laptop yang tersambung HDMI ke TV. Tekan "Mulai Layar", lalu layar penuh.'],
+      ['panitia.html', 'hp', 'Panitia (HP)', 'Untuk panitia toko & operator utama. Masuk dengan PIN. Bisa dipasang di layar utama HP.'],
+      ['admin.html', 'setelan', 'Admin', 'Atur hadiah & foto, rundown, PIN, pengaturan, dan ekspor daftar pemenang.']];
+    U.$('#pilih').innerHTML = item.map(function (x) { return '<a href="./' + x[0] + '"><span class="bulat">' + U.ikon(x[1]) + '</span><b>' + x[2] + '</b><small>' + x[3] + '</small></a>'; }).join('');
+    U.$('#status').innerHTML = API.demo ? '<span class="pill tint">Mode demo</span> Alamat server belum diisi di <code>js/config.js</code>. Data hanya tersimpan di browser ini.' : '<span class="pill ok"><span class="titik hijau"></span>Server terhubung</span> Versi ' + APP_VERSI;
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('./sw.js').catch(function () {});
+  </script>
+</body>
+</html>

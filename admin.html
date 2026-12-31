@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel · Undian HUT ke-31 KKB</title>
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="./img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="./css/base.css?v=1.0.0">
+  <link rel="stylesheet" href="./css/admin.css?v=1.0.0">
+</head>
+<body>
+  <section class="admin-login" id="layarLogin" hidden>
+    <form class="kartu kartu-login" id="formLogin" novalidate>
+      <img src="./img/logo-kkb.png" alt="Koperasi Karya Bersama" class="logo-login">
+      <div><h1>Admin Panel</h1><p class="muted">Undian HUT ke-31 Koperasi Karya Bersama</p></div>
+      <div class="isian"><label for="inPin">PIN admin</label><input class="input besar angka" id="inPin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••"><div class="pesan-salah" data-salah="pin" id="loginSalah"></div></div>
+      <button class="btn utama besar penuh" type="submit" id="btnMasuk">Masuk</button>
+      <p class="bantuan" id="pinDemo" hidden>Mode demo · PIN admin <b>111111</b></p>
+    </form>
+  </section>
+
+  <div class="admin" id="layarApp" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="merek"><img src="./img/logo-kkb.png" alt=""><div><b>Admin Panel</b><small>KKB HUT ke-31</small></div></div>
+      <nav class="nav" id="nav"></nav>
+      <div class="sidebar-bawah">
+        <a class="btn hantu penuh kiri-rata" href="./panitia.html" target="_blank" rel="noopener" id="lnkPanitia"></a>
+        <button class="btn hantu penuh kiri-rata" type="button" id="btnKeluar"></button>
+      </div>
+    </aside>
+    <div class="kolom-utama">
+      <header class="topbar">
+        <button class="btn ikon-saja menu-hp" type="button" id="btnMenu" aria-label="Menu"></button>
+        <b class="nama-acara" id="namaAcara">Undian HUT ke-31 Koperasi Karya Bersama</b>
+        <span id="badgeUji"></span>
+        <span class="spasi"></span>
+        <span class="status-sinkron" id="statusSinkron"><span class="titik hijau"></span>Live</span>
+        <a class="btn" href="./tv.html" target="_blank" rel="noopener" id="lnkTv"></a>
+      </header>
+      <main class="konten" id="konten"></main>
+    </div>
+  </div>
+  <div class="bar-simpan" id="barSimpan" hidden></div>
+  <script src="./js/config.js?v=1.0.0"></script>
+  <script src="./js/core.js?v=1.0.0"></script>
+  <script src="./js/admin.js?v=1.0.0"></script>
+</body>
+</html>
