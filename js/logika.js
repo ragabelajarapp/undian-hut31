@@ -24,7 +24,8 @@ CC.DEF = {
   namaAcara: 'HUT ke-31 Koperasi Karya Bersama',
   judulLayar: 'Undian Hadiah HUT ke-31',
   tanggal: '', jamMulai: '09:00', aksen: '#FFCA28',
-  logoKiri: '', logoKanan: '', sesiAktif: '', modeLayar: 'auto', modeUji: '0'
+  logoKiri: '', logoKanan: '', sesiAktif: '', modeLayar: 'auto', modeUji: '0',
+  animasi: '1'     // '1' = hitung mundur 3-2-1 + kartu Selamat di TV; '0' = pemenang langsung tampil di daftar
 };
 
 /* ---------- Data awal (draft rundown dari panitia) ---------- */
@@ -142,7 +143,7 @@ CC.bangunBoot = function (me) {
   var out = {
     v: CC.env.versi(),
     me: { kunci: me.kunci, peran: me.peran, tokoId: me.tokoId, tokoNama: namaTokoSaya },
-    acara: { namaAcara: set.namaAcara, judulLayar: set.judulLayar, tanggal: set.tanggal, jamMulai: set.jamMulai, aksen: set.aksen,
+    acara: { namaAcara: set.namaAcara, judulLayar: set.judulLayar, tanggal: set.tanggal, jamMulai: set.jamMulai, aksen: set.aksen, animasi: set.animasi !== '0',
       logoKiri: CC.env.fotoUrl(set.logoKiri), logoKanan: CC.env.fotoUrl(set.logoKanan) },
     toko: CC.env.db.all('Toko').slice().sort(CC.u.urut).map(function (t) { return { id: String(t.id), nama: t.nama, aktif: CC.u.aktif(t.aktif) }; }),
     hadiah: CC.env.db.all('Hadiah').map(function (h) { return { id: String(h.id), nama: h.nama, kategori: h.kategori, foto: CC.env.fotoUrl(h.fotoId), aktif: CC.u.aktif(h.aktif) }; }),
@@ -171,7 +172,7 @@ CC.bangunLayar = function () {
   else if (aktif) mode = aktif.tipe === 'Undian' ? 'sesi' : aktif.tipe === 'Grand Prize' ? 'grand' : aktif.tipe === 'Jeda' ? 'jeda' : 'sambutan';
   var out = {
     v: CC.env.versi(), mode: mode, modeLayar: set.modeLayar,
-    acara: { namaAcara: set.namaAcara, judulLayar: set.judulLayar, tanggal: set.tanggal, aksen: set.aksen,
+    acara: { namaAcara: set.namaAcara, judulLayar: set.judulLayar, tanggal: set.tanggal, aksen: set.aksen, animasi: set.animasi !== '0',
       logoKiri: CC.env.fotoUrl(set.logoKiri), logoKanan: CC.env.fotoUrl(set.logoKanan) },
     sesi: null, berikut: null, berikutUndian: null, recap: null, rekap: null,
     foto: CC.env.db.all('Hadiah').map(function (h) { return CC.env.fotoUrl(h.fotoId); }).filter(String)
@@ -432,6 +433,7 @@ aksiL_('pengaturan.simpan', { roles: ADMIN, tulis: true,
     if (p.jamMulai !== undefined) { var j = CC.u.str(p.jamMulai); if (!/^\d{1,2}[:.]\d{2}$/.test(j)) galatL_('VALIDATION', 'Format jam mulai harus JJ:MM.', { jamMulai: 'Format JJ:MM' }); patch.jamMulai = j.replace('.', ':'); }
     if (p.aksen !== undefined) { var a = CC.u.str(p.aksen); if (!/^#[0-9a-fA-F]{6}$/.test(a)) galatL_('VALIDATION', 'Warna aksen harus kode HEX, mis. #FFCA28.', { aksen: 'Kode HEX' }); patch.aksen = a.toUpperCase(); }
     if (p.modeUji !== undefined) patch.modeUji = p.modeUji ? '1' : '0';
+    if (p.animasi !== undefined) patch.animasi = p.animasi ? '1' : '0';
     if (p._logoKiri) { CC.env.hapusFoto(set.logoKiri); patch.logoKiri = p._logoKiri; } else if (p.hapusLogoKiri) { CC.env.hapusFoto(set.logoKiri); patch.logoKiri = ''; }
     if (p._logoKanan) { CC.env.hapusFoto(set.logoKanan); patch.logoKanan = p._logoKanan; } else if (p.hapusLogoKanan) { CC.env.hapusFoto(set.logoKanan); patch.logoKanan = ''; }
     CC.setSetelan(patch);

@@ -245,18 +245,25 @@
     var setLogo = function (img, url, def) { var u = url || def; if (img.getAttribute('data-src') !== u) { img.setAttribute('data-src', u); img.onerror = function () { img.onerror = null; img.src = def; }; img.src = u; } };
     setLogo(lk, d.acara.logoKiri, LOGO.kiri); setLogo(ln, d.acara.logoKanan, LOGO.kanan);
     (d.foto || []).forEach(function (u) { if (!muatFoto[u]) { muatFoto[u] = new Image(); muatFoto[u].src = u; } });
-    var s = d.sesi, calon = [];
+    var s = d.sesi, calon = [], animasi = d.acara.animasi !== false, langsung = null;     // animasi dimatikan admin → pemenang langsung masuk daftar
+    if (!animasi && antre.length) { antre.forEach(function (it) { delete tunda[it.w.id]; }); antre.length = 0; }
     (d.baru || []).forEach(function (b) { calon.push(b); });                 // urut waktu, lintas sesi
     if (s && (s.tipe === 'Undian' || s.tipe === 'Grand Prize')) s.pemenang.forEach(function (w) { calon.push({ w: w, sesi: s }); });
     calon.forEach(function (c) {
       if (dilihat[c.w.id]) return; dilihat[c.w.id] = 1;
-      if (!pertama && dimulai) { tunda[c.w.id] = 1; antre.push({ w: c.w, sesi: s && s.id === c.sesi.id ? s : c.sesi }); }
+      if (!pertama && dimulai) {
+        if (!animasi) { if (s && s.id === c.sesi.id) langsung = c.w.id; return; }
+        tunda[c.w.id] = 1; antre.push({ w: c.w, sesi: s && s.id === c.sesi.id ? s : c.sesi });
+      }
     });
     Object.keys(tunda).forEach(function (id) { if (!masihAda(id)) delete tunda[id]; });
     pertama = false;
     var salin = {}; Object.keys(d).forEach(function (x) { if (x !== 'v' && x !== 'ms' && x !== 'cached' && x !== 'tokenBaru') salin[x] = d[x]; });
     var k = U.hashData([salin, Object.keys(tunda).sort()]);
-    if (dimulai) { if (k !== kunciRender) { kunciRender = k; aman(render); } jalankanReveal(); }
+    if (dimulai) {
+      if (k !== kunciRender) { kunciRender = k; aman(function () { render(langsung ? (s.tipe === 'Grand Prize' ? { gpMuncul: true } : { muncul: langsung }) : undefined); }); }
+      jalankanReveal();
+    }
   }
   var nPoll = 0, terakhirOk = 0, galatTerakhir = '';
   function catatGalat(m) { galatTerakhir = new Date().toLocaleTimeString('id-ID') + ' ' + m; if (window.console) console.warn('[TV]', m); }

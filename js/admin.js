@@ -433,6 +433,8 @@
       ['kiri', 'kanan'].map(function (s) { return '<div class="logo-slot"><b>Logo ' + s + '</b><div class="bingkai"><img src="' + esc(s === 'kiri' ? lk : ln) + '" alt="" onerror="this.src=\'' + LOGO_DEF[s] + '\'"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn kecil" style="position:relative">' + ikon('unggah') + 'Ganti logo ' + s + '<input type="file" accept="image/png,image/jpeg,image/webp" data-logo="' + s + '" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>' + ((s === 'kiri' ? a.logoKiri : a.logoKanan) || logoBaru[s] ? '<button class="btn kecil teks-bahaya" data-logoreset="' + s + '">Pakai bawaan</button>' : '') + '</div></div>'; }).join('') +
       '</div><div class="isian" style="margin-top:16px"><label>Pratinjau bilah atas layar TV</label><div class="mini-tv"><img class="kiri" src="' + esc(lk) + '" alt=""><b>' + esc(a.namaAcara) + '</b><img class="kanan" src="' + esc(ln) + '" alt=""><span class="angka" style="font-weight:700">' + U.jamSekarang() + '</span></div></div>' +
       '<div class="baris-aksi" style="margin-top:12px"><div class="teks"><b>Warna aksen</b><small>Dipakai untuk tombol utama, badge toko, sorotan hadiah utama.</small></div><div class="warna-baris"><input type="color" id="sAksenC" value="' + esc(a.aksen || '#FFCA28') + '"><input class="input angka" id="sAksen" name="aksen" value="' + esc(a.aksen || '#FFCA28') + '" maxlength="7" style="width:110px"></div></div></div>' +
+      '<div class="panel pad"><h2>' + ikon('tv') + 'Layar TV</h2>' +
+      '<div class="baris-aksi"><div class="teks"><b>Animasi pemenang</b><small id="ketAnimasi">' + ketAnimasi(B.acara.animasi !== false) + '</small></div><label class="sakelar" title="Berlaku langsung, tanpa tombol Simpan"><input type="checkbox" id="sAnimasi"' + (B.acara.animasi !== false ? ' checked' : '') + '><span></span></label></div></div>' +
       '<div class="panel pad"><h2>' + ikon('database') + 'Mode Uji Coba &amp; Data</h2>' +
       '<div class="baris-aksi"><div class="teks"><b>Mode uji coba</b><small>Saat aktif, pemenang baru ditandai "uji" agar mudah dihapus sebelum acara.</small></div><label class="sakelar"><input type="checkbox" id="sUji"' + (B.modeUji ? ' checked' : '') + '><span></span></label></div>' +
       '<div class="baris-aksi"><div class="teks"><b>Segarkan cache server</b><small>Pakai setelah mengedit data langsung di Google Sheets.</small></div><button class="btn" id="btnCache">' + ikon('segar') + 'Segarkan</button></div>' +
@@ -443,8 +445,14 @@
       '<div class="baris-aksi"><div class="teks"><b>Hapus data uji</b><small>Menghapus semua pemenang bertanda "uji" dan mengembalikan layar ke sesi pertama.</small></div><button class="btn bahaya" id="btnHapusUji">Hapus data uji</button></div>' +
       '<div class="baris-aksi"><div class="teks"><b>Reset semua pemenang</b><small>Menghapus SELURUH data pemenang. Tidak bisa dibatalkan.</small></div><button class="btn teks-bahaya" id="btnResetSemua">Reset semua</button></div></div>';
   }
+  function ketAnimasi(on) { return on ? 'Aktif: hitung mundur 3-2-1 lalu kartu "Selamat!" sebelum nama masuk daftar. Berlaku langsung.' : 'Nonaktif: nama pemenang langsung muncul di daftar bersama foto hadiah, tanpa hitung mundur. Berlaku langsung.'; }
   pasang.pengaturan = function () {
-    var c = $('#sAksenC'), t = $('#sAksen');
+    var c = $('#sAksenC'), t = $('#sAksen'), sa = $('#sAnimasi');
+    sa.onchange = function () {                                          // disimpan seketika agar bisa diganti di tengah acara
+      var on = sa.checked; $('#ketAnimasi').textContent = ketAnimasi(on);              // fokus tetap di sakelar → isian lain yang belum disimpan tidak tergambar ulang
+      tulis('pengaturan.simpan', { animasi: on }).then(function () { U.toast(on ? 'Animasi pemenang diaktifkan.' : 'Animasi dimatikan: pemenang langsung tampil di TV.', 'ok'); },
+        function (er) { var x = $('#sAnimasi'); if (x) { x.checked = !on; $('#ketAnimasi').textContent = ketAnimasi(!on); } U.toast(er.message, 'bad', 6000); });
+    };
     c.oninput = function () { t.value = c.value.toUpperCase(); U.terapkanAksen(c.value); };
     t.oninput = function () { if (/^#[0-9a-f]{6}$/i.test(t.value)) { c.value = t.value; U.terapkanAksen(t.value); } };
     $$('[data-logo]').forEach(function (inp) { inp.onchange = function () { var s = inp.getAttribute('data-logo'); if (!inp.files[0]) return; U.fotoKecil(inp.files[0], 800, true).then(function (d) { logoBaru[s] = d; render(); U.toast('Logo ' + s + ' siap. Tekan Simpan perubahan.', 'info'); }, function (er) { U.toast(er.message, 'bad'); }); }; });
