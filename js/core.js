@@ -4,7 +4,7 @@
 (function (w) {
   'use strict';
   var CFG = w.CONFIG || {};
-  var VERSI = '1.0.5';
+  var VERSI = '1.0.6';
 
   /* ---------- Utilitas ---------- */
   var U = {

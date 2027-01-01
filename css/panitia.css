@@ -118,3 +118,14 @@ body { background: #fff; min-height: 100dvh; }
 .pratinjau span.hp { color: var(--ink2); font-size: 17px; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .kosong-daftar { text-align: center; color: var(--ink2); padding: 28px 12px; display: grid; justify-items: center; gap: 8px; }
 .kosong-daftar .ikon { width: 40px; height: 40px; color: #CFCBBF; }
+
+/* Kendali: bagian atas diam, hanya daftar rundown yang digulir (tinggi #hal diatur JS) */
+.hal.hal-kendali { display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+.hal-kendali > * { flex-shrink: 0; }
+.hal-kendali .rundown { flex: 1 1 auto; min-height: 120px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+/* Saat keyboard terbuka: tombol kirim menempel di atas keyboard, menu bawah disembunyikan */
+.kirim-lengket { position: sticky; bottom: calc(var(--kb, 0px) + 8px); z-index: 5; }
+body.ketik .kirim-lengket { padding-top: 10px; background: linear-gradient(rgba(255, 255, 255, 0), #fff 14px); }
+body.ketik .kirim-lengket .btn { box-shadow: 0 6px 18px rgba(0, 0, 0, .12); }
+body.ketik .tab-bar { display: none; }
+body.ketik .hal { padding-bottom: calc(16px + var(--safe-b)); }

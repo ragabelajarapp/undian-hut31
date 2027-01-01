@@ -269,11 +269,7 @@ aksiL_('pemenang.tambah', { roles: SEMUA_PERAN, tulis: true, fn: function (ctx, 
   var terisi = CC.pemenangAktif().filter(function (w) { return w.rundownId === r.id; }).length;
   if (terisi >= r.kuota) galatL_('KUOTA_PENUH', 'Kuota sesi ini sudah penuh (' + r.kuota + ' pemenang).');
   var asal = '';
-  if (r.tipe === 'Grand Prize') {
-    var at = tk[String(p.asalTokoId || '')];
-    if (!at) galatL_('VALIDATION', 'Pilih asal toko pemenang.', { asalToko: 'Wajib dipilih' });
-    asal = at.nama;
-  }
+  if (r.tipe === 'Grand Prize') { var at = tk[String(p.asalTokoId || '')]; if (at) asal = at.nama; }   // asal toko grand prize opsional (tidak ditanyakan lagi di HP)
   var h = hd[r.hadiahId], now = CC.env.now();
   var w = { id: CC.env.uuid(), waktu: now, rundownId: r.id, hadiah: h ? h.nama : r.judul, toko: r.tipe === 'Grand Prize' ? 'Grand Prize' : (tk[r.tokoId] ? tk[r.tokoId].nama : ''),
     asalToko: asal, nama: nama, hp: hp, hpSensor: CC.u.sensor(hp), oleh: ctx.me.kunci, status: 'Tampil', diperbarui: now, cid: cid, uji: set.modeUji === '1' ? '1' : '' };

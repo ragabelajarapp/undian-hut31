@@ -110,11 +110,39 @@
     $('#namaPeran').textContent = B.me.peran === 'toko' ? B.me.tokoNama : B.me.peran === 'admin' ? 'Admin' : 'Operator Utama';
     var f = document.activeElement, fid = f && $('#hal').contains(f) && f.id ? f.id : '', s0 = null, s1 = null;
     try { if (fid) { s0 = f.selectionStart; s1 = f.selectionEnd; } } catch (e) { }
+    var dr = $('#daftarRundown'), gulirRd = dr ? dr.scrollTop : null;
     $('#hal').innerHTML = tab === 'kendali' ? halKendali() : tab === 'pemenang' ? halPemenang() : halInput();
-    pasangForm(); tampilAntrean();
+    $('#hal').classList.toggle('hal-kendali', tab === 'kendali');
+    pasangForm(); tampilAntrean(); aturTinggiKendali(gulirRd);
     if (fid) { var g = document.getElementById(fid); if (g) { g.focus({ preventScroll: true }); try { if (s0 != null) g.setSelectionRange(s0, s1); } catch (e) { } } }
   }
-  $('#tabBar').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (!b) return; tab = b.getAttribute('data-tab'); render(); scrollTo(0, 0); });
+  $('#tabBar').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (!b) return; tab = b.getAttribute('data-tab'); scrollTo(0, 0); render(); });
+  /* Kendali: kartu sesi, tombol & mode layar tetap; hanya daftar rundown yang digulir */
+  function aturTinggiKendali(gulirLama) {
+    var h = $('#hal'), d = $('#daftarRundown');
+    if (tab !== 'kendali' || !d) { h.style.height = ''; return; }
+    h.style.height = Math.max(360, innerHeight - h.getBoundingClientRect().top - scrollY) + 'px';
+    if (gulirLama != null) d.scrollTop = gulirLama;                            // pembaruan data: posisi gulir tetap
+    else { var a = $('.rd.aktif', d); if (a) d.scrollTop = a.offsetTop - d.clientHeight / 2 + a.offsetHeight / 2; }   // baru dibuka: sesi aktif di tengah
+  }
+  addEventListener('resize', U.debounce(function () { if (tab === 'kendali') aturTinggiKendali($('#daftarRundown') ? $('#daftarRundown').scrollTop : null); }, 120));
+  /* Saat mengetik: tombol "Tampilkan di layar" menempel tepat di atas keyboard dan menu bawah disembunyikan */
+  function tinggiKeyboard() { var vv = window.visualViewport; return vv ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0; }
+  function aturKeyboard() { var kb = tinggiKeyboard(); document.body.style.setProperty('--kb', (kb > 60 ? kb : 0) + 'px'); }
+  if (window.visualViewport) { visualViewport.addEventListener('resize', aturKeyboard); visualViewport.addEventListener('scroll', aturKeyboard); }
+  function jagaTerlihat(el) {                                              // isian yang sedang diketik tidak boleh tertutup tombol
+    setTimeout(function () {
+      if (document.activeElement !== el) return;
+      var vv = window.visualViewport, bawah = vv ? vv.height + vv.offsetTop : innerHeight, k = $('.kirim-lengket'), r = el.getBoundingClientRect();
+      var batas = bawah - (k ? k.offsetHeight : 0) - 12;
+      if (r.bottom > batas) scrollBy(0, r.bottom - batas); else if (r.top < 72) scrollBy(0, r.top - 72);
+    }, 350);
+  }
+  document.addEventListener('focusin', function (e) {
+    var t = e.target; if (!t.matches || !t.matches('#hal input:not([type=checkbox]):not([type=radio]), #hal textarea')) return;
+    document.body.classList.add('ketik'); aturKeyboard(); jagaTerlihat(t);
+  });
+  document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (!a || !a.matches || !a.matches('#hal input, #hal textarea')) { document.body.classList.remove('ketik'); aturKeyboard(); } }, 120); });
 
   function fotoKecil(url) { return url ? '<img src="' + esc(url) + '" alt="" onerror="this.remove()">' : ikon('hadiah'); }
   function kartuSesi(a, pill) {
@@ -161,8 +189,7 @@
       h += '<form class="form-pemenang" id="formW" novalidate>' +
         '<div class="isian"><label for="inNama">Nama pemenang</label><input class="input besar" id="inNama" name="nama" autocomplete="off" autocapitalize="words" placeholder="Contoh: Budi Santoso" maxlength="60" value="' + esc(formIsi.nama) + '"><div class="pesan-salah" data-salah="nama"></div></div>' +
         '<div class="isian"><label for="inHp">No. HP</label><input class="input besar angka" id="inHp" name="hp" inputmode="tel" autocomplete="off" placeholder="0812 3456 7890" maxlength="18" value="' + esc(formIsi.hp) + '"><div class="pesan-salah" data-salah="hp"></div></div>' +
-        (gp ? '<div class="isian"><label>Asal toko</label><div class="pilih-asal">' + B.toko.filter(function (t) { return t.aktif; }).map(function (t) { return '<button type="button" class="chip" data-asal="' + esc(t.id) + '" aria-pressed="' + (formIsi.asal === t.id) + '">' + esc(t.nama.replace(/^Toko /, '')) + '</button>'; }).join('') + '</div><div class="pesan-salah" data-salah="asalToko"></div></div>' : '') +
-        '<button class="btn utama besar penuh" type="submit" id="btnKirim">' + ikon('tv') + 'Tampilkan di layar</button></form>';
+        '<div class="kirim-lengket"><button class="btn utama besar penuh" type="submit" id="btnKirim">' + ikon('tv') + 'Tampilkan di layar</button></div></form>';
     }
     h += '<h2>Pemenang sesi ini <span class="pill abu">' + a.jumlah + '/' + a.kuota + '</span></h2>';
     h += daftar.length ? '<div class="daftar">' + daftar.map(function (w) { return barisW(w, { ringkas: true }); }).join('') + '</div>' : '<div class="kosong-daftar">' + ikon('piala') + '<div>Belum ada pemenang di sesi ini.</div></div>';
@@ -233,7 +260,6 @@
   }
   $('#hal').addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return;
-    if (t.hasAttribute('data-asal')) { formIsi.asal = t.getAttribute('data-asal'); $$('[data-asal]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); }); var m = $('[data-salah="asalToko"]'); if (m) m.textContent = ''; return; }
     if (t.hasAttribute('data-koreksi')) return koreksi(t.getAttribute('data-koreksi'));
     if (t.hasAttribute('data-batal')) return batalkan(t.getAttribute('data-batal'));
     if (t.hasAttribute('data-pulih')) return pulihkan(t.getAttribute('data-pulih'));
@@ -249,11 +275,9 @@
     var a = aktif(), nama = formIsi.nama.trim().replace(/\s+/g, ' '), hp = U.normHp(formIsi.hp), salah = {}, gp = a.tipe === 'Grand Prize';
     if (nama.length < 2 || nama.length > 60) salah.nama = 'Nama wajib diisi, 2–60 karakter';
     if (!U.hpValid(hp)) salah.hp = 'No. HP harus 10–13 digit dan diawali 08';
-    if (gp && !formIsi.asal) salah.asalToko = 'Pilih asal toko pemenang';
     if (Object.keys(salah).length) { U.tampilSalah(form, salah); return; }
-    var item = { rundownId: a.id, nama: nama, hp: hp, asalTokoId: gp ? formIsi.asal : '', cid: U.uid() };
-    var asalNama = gp ? (B.toko.filter(function (t) { return t.id === formIsi.asal; })[0] || {}).nama : '';
-    var lanjut = gp ? U.dialog({ ikon: 'piala', judul: 'Tampilkan pemenang ' + a.hadiah + '?', isi: '<div class="pratinjau"><b>' + esc(nama) + '</b><span class="hp">' + esc(U.sensor(hp)) + '</span><span class="pill tint">' + esc(asalNama) + '</span></div>', ya: 'Ya, Tampilkan' }) : Promise.resolve(true);
+    var item = { rundownId: a.id, nama: nama, hp: hp, cid: U.uid() };
+    var lanjut = gp ? U.dialog({ ikon: 'piala', judul: 'Tampilkan pemenang ' + a.hadiah + '?', isi: '<div class="pratinjau"><b>' + esc(nama) + '</b><span class="hp">' + esc(U.sensor(hp)) + '</span></div>', ya: 'Ya, Tampilkan' }) : Promise.resolve(true);
     lanjut.then(function (ok) {
       if (!ok) return;
       var btn = $('#btnKirim'); if (btn) btn.setAttribute('aria-busy', 'true');

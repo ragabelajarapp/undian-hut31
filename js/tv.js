@@ -116,7 +116,7 @@
       html = '<div class="sesi-grid"><section class="kartu-hadiah"><div class="foto-hadiah">' + foto(s.foto) + '</div><h2 class="nama-hadiah">' + esc(s.hadiah || s.judul) + '</h2>' +
         '<div class="baris-info"><span class="pill-toko">' + esc(s.toko) + '</span><span>' + tampil.length + ' dari ' + s.kuota + ' pemenang</span></div></section>' +
         '<section class="slot-daftar n' + Math.min(n, 4) + '">' + slot + '</section></div>';
-      bw = '<span class="kiri">' + (ST.berikutUndian ? 'Berikutnya: ' + labelUndian(ST.berikutUndian) : 'Sesi undian terakhir') + '</span><span>' + esc(s.mulai) + '–' + esc(s.selesai) + ' · Sesi undian langsung</span>';
+      bw = '<span class="kiri">' + (ST.berikutUndian ? 'Berikutnya: ' + labelUndian(ST.berikutUndian) : 'Sesi undian terakhir') + '</span><span>Sesi undian langsung</span>';
     } else if (m === 'grand' && s) {
       var g = s.pemenang.filter(function (w) { return !tunda[w.id]; })[0];
       html = '<div class="gp-kepala"><div class="label">' + ikon('mahkota') + 'Grand Prize</div><h1 id="gpJudul">' + esc(s.hadiah || s.judul) + '</h1></div>' +
@@ -124,7 +124,7 @@
         (g ? '<div class="label-info">Pemenang Utama</div><div class="nm" id="gpNama">' + esc(g.nama) + '</div><div class="hp">' + hpTv(g.hp) + '</div>' + (g.asal ? '<div class="asal">' + ikon('toko') + 'Asal: ' + esc(g.asal) + '</div>' : '')
           : '<div class="tanya">?</div><div class="tunggu">Siapa pemenangnya?</div><div class="label-info">Diundi dari semua toko</div>') + '</div></div>';
       isi.style.cssText = 'top:0;bottom:0;left:0;right:0';
-      bw = '<span class="kiri">' + (ST.berikutUndian ? 'Berikutnya: ' + labelUndian(ST.berikutUndian) : 'Puncak acara') + '</span><span>' + esc(s.mulai) + '–' + esc(s.selesai) + ' · Diundi dari semua toko</span>';
+      bw = '<span class="kiri">' + (ST.berikutUndian ? 'Berikutnya: ' + labelUndian(ST.berikutUndian) : 'Puncak acara') + '</span><span>Diundi dari semua toko</span>';
     } else if (m === 'jeda') {
       var nx = ST.berikutUndian, rc = ST.recap, kembali = s ? s.selesai : '';
       var kartu = rc && rc.pemenang.length ? rc.pemenang.map(function (w) { return '<div class="kartu-recap"><span class="pill tint">' + esc(w.hadiah) + '</span><div class="nm">' + esc(w.nama) + '</div><div class="hp">' + hpTv(w.hp) + '</div></div>'; }).join('') : '';
@@ -151,7 +151,7 @@
         (s && !penutup && ST.modeLayar === 'auto' ? '<span class="pill tint alis">Sedang berlangsung · ' + esc(s.judul) + '</span>' : '') + '<div class="angka31">31</div>' +
         '<h1>' + (penutup ? 'Terima Kasih!' : 'Selamat Datang di ' + esc(ST.acara.judulLayar)) + '</h1>' +
         '<p>' + (penutup ? 'Selamat kepada seluruh pemenang. Sampai jumpa di perayaan berikutnya bersama Koperasi Karya Bersama.' : 'Mari rayakan kebersamaan dan nantikan pengundian hadiah spesial untuk seluruh anggota dan pelanggan.') + '</p></div></div>';
-      bw = '<span class="kiri"><span class="titik kuning"></span>' + (nb ? 'Berikutnya: <b>' + labelBaris(nb) + '</b> · ' + esc(nb.mulai) : (penutup ? 'Acara selesai' : '')) + '</span><span style="font-size:22px">' + (s ? (s.urutan > 1 ? esc(s.mulai) + '–' + esc(s.selesai) : 'Acara segera dimulai') : '') + '</span><div class="progres"><i id="progresBar"></i></div>';
+      bw = '<span class="kiri"><span class="titik kuning"></span>' + (nb ? 'Berikutnya: <b>' + labelBaris(nb) + '</b>' : (penutup ? 'Acara selesai' : '')) + '</span><span style="font-size:22px">' + (s && s.urutan <= 1 ? 'Acara segera dimulai' : '') + '</span><div class="progres"><i id="progresBar"></i></div>';
     }
     if (m !== 'grand') isi.style.cssText = '';
     isi.innerHTML = html; bawah.innerHTML = bw;

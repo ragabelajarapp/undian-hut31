@@ -147,10 +147,9 @@
     U.dialog({ judul: 'Koreksi pemenang', ya: 'Simpan',
       isi: '<form novalidate onsubmit="return false" style="display:grid;gap:14px;text-align:left"><div class="isian"><label for="eNama">Nama pemenang</label><input class="input" id="eNama" name="nama" maxlength="60" value="' + esc(w.nama) + '"><div class="pesan-salah" data-salah="nama"></div></div>' +
         '<div class="isian"><label for="eHp">No. HP</label><input class="input angka" id="eHp" name="hp" inputmode="tel" maxlength="18" value="' + esc(U.formatHp(w.hp)) + '"><div class="pesan-salah" data-salah="hp"></div></div>' +
-        (gp ? '<div class="isian"><label for="eAsal">Asal toko</label><select class="input" id="eAsal">' + B.toko.map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === asalId ? ' selected' : '') + '>' + esc(t.nama) + '</option>'; }).join('') + '</select></div>' : '') + '</form>',
+        '</form>',
       saatYa: function (dlg) {
         var p = { id: id, nama: $('#eNama', dlg).value.trim(), hp: U.normHp($('#eHp', dlg).value) };
-        if (gp) p.asalTokoId = $('#eAsal', dlg).value;
         var s = {}; if (p.nama.length < 2) s.nama = 'Nama wajib diisi'; if (!U.hpValid(p.hp)) s.hp = 'No. HP harus 10–13 digit dan diawali 08';
         if (Object.keys(s).length) { U.tampilSalah(dlg, s); return false; }
         return tulis('pemenang.ubah', p).then(function () { U.toast('Koreksi tersimpan.', 'ok'); }, function (er) { if (er.fields) U.tampilSalah(dlg, er.fields); else U.toast(er.message, 'bad'); return false; });
