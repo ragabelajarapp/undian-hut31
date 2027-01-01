@@ -183,19 +183,20 @@
     var akhir = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(ukPusat), u32(ofs), u16(0)));
     return new Blob(lokal.concat(pusat, [akhir]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   }
-  function xlsx(judul, kepalaKol, baris) {
+  function xlsx(judul, kepalaKol, baris, opsi) {
+    opsi = opsi || {}; var namaLembar = opsi.lembar || 'Pemenang';
     var x = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ''); };
     var kol = function (i) { var s = ''; i++; while (i) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
     var sel = function (v, r, c, gaya) { var ref = kol(c) + r; return typeof v === 'number' ? '<c r="' + ref + '"' + (gaya ? ' s="' + gaya + '"' : '') + '><v>' + v + '</v></c>' : '<c r="' + ref + '" t="inlineStr"' + (gaya ? ' s="' + gaya + '"' : '') + '><is><t xml:space="preserve">' + x(v) + '</t></is></c>'; };
     var semua = [[judul], []].concat([kepalaKol], baris);
     var data = semua.map(function (b, i) { return '<row r="' + (i + 1) + '">' + b.map(function (v, j) { return sel(v, i + 1, j, i === 0 ? 2 : i === 2 ? 1 : 0); }).join('') + '</row>'; }).join('');
-    var lebar = [6, 20, 7, 18, 22, 18, 28, 16, 12, 14].map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('');
+    var lebar = (opsi.lebar || [6, 20, 7, 18, 22, 18, 28, 16, 12, 14]).map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('');
     var sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + lebar + '</cols><sheetData>' + data + '</sheetData><autoFilter ref="A3:' + kol(kepalaKol.length - 1) + (semua.length) + '"/></worksheet>';
     var gaya = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFCA28"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
     return zip([
       ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
       ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-      ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Pemenang" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Pemenang!$A$3:$' + kol(kepalaKol.length - 1) + '$' + semua.length + '</definedName></definedNames></workbook>'],
+      ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + namaLembar + '" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">' + namaLembar + '!$A$3:$' + kol(kepalaKol.length - 1) + '$' + semua.length + '</definedName></definedNames></workbook>'],
       ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
       ['xl/worksheets/sheet1.xml', sheet], ['xl/styles.xml', gaya]
     ]);
@@ -247,7 +248,7 @@
     var selesai = ((t % 1440) + 1440) % 1440;
     return '<div class="kepala-hal"><div><h1>Editor Rundown Acara</h1><p>Jam dihitung otomatis dari jam mulai + durasi. <b>Enter</b>: baris bawah · <b>Shift+Enter</b>: baris atas.</p></div></div>' +
       '<div class="panel rd-alat"><label for="inJamMulai">Jam mulai acara <input class="input angka" type="time" id="inJamMulai" value="' + esc(RD.jamMulai) + '"></label><span class="ringkas">' + ikon('jam') + und + ' sesi · ' + pmg + ' pemenang · selesai <b>' + ('0' + Math.floor(selesai / 60)).slice(-2) + '.' + ('0' + (selesai % 60)).slice(-2) + '</b></span>' +
-      '<span class="aksi"><button class="btn" id="btnDraft">' + ikon('segar') + 'Muat draft awal</button><button class="btn utama" id="btnTambahBaris">' + ikon('plus') + 'Tambah baris</button></span></div>' +
+      '<span class="aksi"><button class="btn" id="btnImporRd">' + ikon('unggah') + 'Impor Excel</button><button class="btn" id="btnDraft" title="Muat draft awal panitia">' + ikon('segar') + 'Draft awal</button><button class="btn utama" id="btnTambahBaris">' + ikon('plus') + 'Tambah baris</button></span></div>' +
       '<div class="panel rd-panel"><div class="rd-gulir" id="rdGulir"><table class="tabel rd-tabel"><thead><tr><th></th><th>Jam</th><th>Acara</th><th>Tipe</th><th>Toko</th><th>Hadiah</th><th title="Jumlah pemenang">Pemenang</th><th title="Durasi dalam menit">Menit</th><th>Catatan</th><th></th></tr></thead><tbody id="rdBody">' + isi + '</tbody></table></div></div>';
   }
   /* tinggi area tabel: kepala + 8 baris pertama, dibatasi tinggi layar agar halaman tidak perlu digulir */
@@ -300,6 +301,7 @@
     body.addEventListener('drop', function (e) { e.preventDefault(); var tr = e.target.closest('tr'); if (tr && dragI !== null) pindahBaris(dragI, +tr.getAttribute('data-i')); dragI = null; });
     body.addEventListener('dragend', function () { dragI = null; $$('.drop-atas', body).forEach(function (x) { x.classList.remove('drop-atas'); }); });
     $('#btnTambahBaris').onclick = function () { var akhir = RD.rows[RD.rows.length - 1] || {}; RD.rows.push({ id: '', tipe: 'Undian', judul: '', tokoId: akhir.tokoId || (B.toko[0] || {}).id || '', hadiahId: '', kuota: 1, durasi: 5, catatan: '', jumlah: 0 }); tandaiKotor(); rdUlang(); setTimeout(function () { var g = $('#rdGulir'); if (g) g.scrollTop = g.scrollHeight; var l = $('#rdBody tr:last-child [data-f="hadiahId"]'); if (l) l.focus({ preventScroll: true }); }, 30); };
+    $('#btnImporRd').onclick = bukaImporRundown;
     $('#btnDraft').onclick = function () {
       U.dialog({ ikon: 'segar', judul: 'Muat draft awal?', isi: '<p>Rundown diganti dengan draft awal panitia (39 baris, 32 sesi undian, 74 pemenang). Hanya bisa bila belum ada pemenang.</p>', ya: 'Muat draft',
         saatYa: function () { return tulis('rundown.draft').then(function () { rdKotor = false; RD = null; render(); U.toast('Draft awal dimuat.', 'ok'); }, function (er) { U.toast(er.message, 'bad', 6000); return false; }); } });
@@ -331,6 +333,155 @@
     $('#btnSimpanRd').onclick = function () { simpanRundown(this); };
   }
   addEventListener('beforeunload', function (e) { if (rdKotor) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ================= IMPOR RUNDOWN dari Excel / Google Sheets ================= */
+  var KOLOM_RD = {
+    judul: ['acara', 'namaacara', 'judul', 'kegiatan', 'sesi', 'namasesi', 'agenda'], tipe: ['tipe', 'jenis', 'type', 'jenisacara'],
+    toko: ['toko', 'cabang', 'outlet', 'namatoko'], hadiah: ['hadiah', 'namahadiah', 'prize', 'barang'],
+    kuota: ['jumlahpemenang', 'pemenang', 'jumlah', 'kuota', 'qty', 'jmlpemenang'], durasi: ['durasi', 'durasimnt', 'durasimenit', 'menit', 'durasimin', 'lama', 'durasimenitnya'],
+    catatan: ['catatan', 'keterangan', 'ket', 'note', 'notes'], jam: ['jam', 'waktu', 'mulaiselesai', 'jamacara', 'pukul'], mulai: ['mulai', 'jammulai'], selesai: ['selesai', 'jamselesai']
+  };
+  function kunciTeks(v) { return String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function keMenit(v) {                                                   // "09.15", "9:15", "09:15:00", atau pecahan hari dari Excel (0,385…)
+    v = String(v == null ? '' : v).trim(); if (!v) return null;
+    if (/^\d*[.,]?\d+(e-?\d+)?$/i.test(v) && parseFloat(v.replace(',', '.')) < 1) return Math.round(parseFloat(v.replace(',', '.')) * 1440);
+    var m = /(\d{1,2})[:.](\d{2})/.exec(v); return m ? +m[1] * 60 + +m[2] : null;
+  }
+  function rentangJam(v) { var m = String(v == null ? '' : v).match(/(\d{1,2})[:.](\d{2})\D+(\d{1,2})[:.](\d{2})/); return m ? [+m[1] * 60 + +m[2], +m[3] * 60 + +m[4]] : null; }
+  function normTipe(v) {
+    var t = kunciTeks(v); if (!t) return '';
+    if (/^(undian|reguler|regular|doorprize)/.test(t)) return 'Undian';
+    if (/grand|^gp$|hadiahutama/.test(t)) return 'Grand Prize';
+    if (/penutup|closing/.test(t)) return 'Penutup';
+    if (/jeda|istirahat|hiburan|games|game|break|ishoma|rehat/.test(t)) return 'Jeda';
+    if (/pembuka|sambutan|opening|doa|registrasi|mc/.test(t)) return 'Pembukaan';
+    return null;
+  }
+  function jjmm(m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+
+  function petakanRundown(tabel) {
+    var h = { rows: [], galat: [], peringatan: [], hadiahBaru: [], jamMulai: '' }, kol = {}, awal = -1;
+    for (var r = 0; r < Math.min(tabel.length, 15) && awal < 0; r++) {            // baris judul kolom = baris pertama yang memuat ≥3 nama kolom dikenal
+      var cocok = {}, n = 0;
+      (tabel[r] || []).forEach(function (sel, ci) { var k = kunciTeks(sel); Object.keys(KOLOM_RD).forEach(function (f) { if (cocok[f] === undefined && KOLOM_RD[f].indexOf(k) >= 0) { cocok[f] = ci; n++; } }); });
+      if (n >= 3 && (cocok.judul !== undefined || cocok.hadiah !== undefined)) { kol = cocok; awal = r; }
+    }
+    if (awal < 0) { h.galat.push('Judul kolom tidak ditemukan. Baris judul harus memuat minimal: Acara, Tipe, Hadiah, Durasi (atau Jam).'); return h; }
+    if (kol.durasi === undefined && kol.jam === undefined && kol.mulai === undefined) h.galat.push('Perlu kolom Durasi (menit) atau kolom Jam (mis. 09.15–09.20).');
+    var tokoK = {}; B.toko.forEach(function (t) { var k = kunciTeks(t.nama); tokoK[k] = t; tokoK[k.replace(/^toko/, '')] = t; });
+    var hadiahK = {}; B.hadiah.forEach(function (x) { hadiahK[kunciTeks(x.nama)] = x; });
+    var baruK = {}, ambil = function (row, f) { return kol[f] === undefined ? '' : String(row[kol[f]] == null ? '' : row[kol[f]]).trim(); };
+    var mentah = [];
+    for (var i = awal + 1; i < tabel.length; i++) {
+      var row = tabel[i] || [], o = { no: i + 1, judul: ambil(row, 'judul'), tipeTeks: ambil(row, 'tipe'), toko: ambil(row, 'toko'), hadiah: ambil(row, 'hadiah'), kuota: ambil(row, 'kuota'), durasi: ambil(row, 'durasi'), catatan: ambil(row, 'catatan') };
+      var rj = rentangJam(ambil(row, 'jam')); o.mulai = rj ? rj[0] : keMenit(ambil(row, 'mulai')); o.selesai = rj ? rj[1] : keMenit(ambil(row, 'selesai'));
+      if (o.mulai === null && kol.jam !== undefined) o.mulai = keMenit(ambil(row, 'jam'));
+      if (!o.judul && !o.tipeTeks && !o.hadiah && !o.durasi) continue;          // baris kosong / pemisah
+      if (/^(total|jumlah|subtotal)$/i.test(o.judul)) continue;
+      mentah.push(o);
+    }
+    if (!mentah.length && !h.galat.length) h.galat.push('Tidak ada baris rundown di bawah judul kolom.');
+    if (mentah.length > 200) { h.galat.push('Maksimal 200 baris (berkas berisi ' + mentah.length + ').'); return h; }
+    mentah.forEach(function (o, k) {
+      var no = 'Baris ' + o.no + ': ', tipe = normTipe(o.tipeTeks);
+      if (tipe === null) { h.galat.push(no + 'tipe "' + o.tipeTeks + '" tidak dikenal. Pakai Pembukaan, Undian, Jeda, Grand Prize, atau Penutup.'); return; }
+      if (!tipe) tipe = o.hadiah ? (o.toko ? 'Undian' : 'Grand Prize') : (normTipe(o.judul) || 'Pembukaan');
+      var d = o.durasi !== '' ? Math.round(parseFloat(o.durasi.replace(',', '.'))) : null;
+      if (d === null || isNaN(d)) {
+        var akhir = o.selesai !== null ? o.selesai : (mentah[k + 1] && mentah[k + 1].mulai !== null ? mentah[k + 1].mulai : null);
+        d = o.mulai !== null && akhir !== null ? akhir - o.mulai : null;
+      }
+      if (d === null || isNaN(d) || d < 0 || d > 600) { h.galat.push(no + 'durasi tidak terbaca (isi angka menit, atau jam mulai–selesai).'); return; }
+      var x = { id: '', tipe: tipe, judul: o.judul.slice(0, 80), tokoId: '', hadiahId: '', hadiahKunci: '', hadiahNama: '', kuota: 0, durasi: d, catatan: o.catatan.slice(0, 150), no: o.no, mulaiAsli: o.mulai };
+      if (tipe === 'Undian') {
+        var t = tokoK[kunciTeks(o.toko)] || tokoK[kunciTeks(o.toko).replace(/^toko/, '')];
+        if (!o.toko) { h.galat.push(no + 'kolom Toko kosong untuk sesi undian.'); return; }
+        if (!t) { h.galat.push(no + 'toko "' + o.toko + '" belum terdaftar. Tambahkan dulu di menu Toko & PIN, atau samakan ejaannya.'); return; }
+        x.tokoId = t.id;
+      }
+      if (tipe === 'Undian' || tipe === 'Grand Prize') {
+        if (!o.hadiah) { h.galat.push(no + 'kolom Hadiah kosong.'); return; }
+        var hk = kunciTeks(o.hadiah), ada = hadiahK[hk];
+        if (ada) x.hadiahId = ada.id;
+        else { if (!baruK[hk]) { baruK[hk] = 1; h.hadiahBaru.push({ kunci: hk, nama: o.hadiah.slice(0, 60), kategori: tipe === 'Grand Prize' ? 'Grand Prize' : 'Reguler' }); } x.hadiahKunci = hk; }
+        x.hadiahNama = ada ? ada.nama : o.hadiah;
+        var q = Math.round(parseFloat(String(o.kuota).replace(',', '.')));
+        if (isNaN(q)) { q = 1; h.peringatan.push(no + 'jumlah pemenang kosong, dipakai 1.'); }
+        if (q < 1 || q > 50) { h.galat.push(no + 'jumlah pemenang harus 1–50.'); return; }
+        x.kuota = q;
+      } else if (!x.judul) { h.galat.push(no + 'kolom Acara kosong.'); return; }
+      h.rows.push(x);
+    });
+    var pertama = mentah.filter(function (o) { return o.mulai !== null; })[0];
+    if (pertama && mentah[0].mulai !== null) h.jamMulai = jjmm(pertama.mulai);
+    // pertahankan ID baris lama yang sama (tipe + toko + hadiah / nama acara) agar pemenang yang sudah tercatat tetap terhubung
+    var kunciBaris = function (r) { return r.tipe + '|' + (r.tipe === 'Undian' || r.tipe === 'Grand Prize' ? (r.tokoId || '') + '|' + (r.hadiahId || 'baru:' + r.hadiahKunci) : kunciTeks(r.judul)); };
+    var kolam = {}; B.rundown.forEach(function (r) { var k = kunciBaris(r); (kolam[k] = kolam[k] || []).push(r); });
+    var dipakai = {};
+    h.rows.forEach(function (r) { var c = kolam[kunciBaris(r)]; if (c && c.length) { var lama = c.shift(); r.id = lama.id; dipakai[lama.id] = 1; } });
+    B.rundown.forEach(function (r) { if (r.jumlah > 0 && !dipakai[r.id]) h.galat.push('Sesi "' + r.judul + '" sudah punya ' + r.jumlah + ' pemenang tetapi tidak ada di berkas (toko & hadiah harus sama). Sertakan sesi itu, atau hapus pemenangnya dulu.'); });
+    return h;
+  }
+
+  function ringkasImpor(h) {
+    if (!h) return '';
+    var isi = '', daftar = function (kelas, arr, judul) { if (!arr.length) return ''; var t = arr.slice(0, 8).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + (arr.length > 8 ? '<li>…dan ' + (arr.length - 8) + ' lainnya</li>' : ''); return '<div class="impor-kotak ' + kelas + '"><b>' + judul + '</b><ul>' + t + '</ul></div>'; };
+    if (!h.galat.length) {
+      var jm = (h.jamMulai || RD.jamMulai || '09:00').split(':'), m = +jm[0] * 60 + +jm[1], und = 0, pmg = 0;
+      var baris = h.rows.map(function (r) { var a = m; m += r.durasi; if (r.tipe === 'Undian' || r.tipe === 'Grand Prize') { und++; pmg += r.kuota; } return '<li><span class="angka">' + jjmm(a).replace(':', '.') + '</span> ' + esc(r.judul || r.hadiahNama) + ' <small>' + esc(r.tipe + (r.kuota ? ' · ' + r.kuota + ' pemenang' : '')) + '</small></li>'; });
+      isi += '<div class="impor-kotak ok"><b>' + ikon('centang') + h.rows.length + ' baris siap · ' + und + ' sesi undian · ' + pmg + ' pemenang · ' + (h.jamMulai || RD.jamMulai).replace(':', '.') + '–' + jjmm(m).replace(':', '.') + '</b><ol class="impor-pratinjau">' + baris.slice(0, 6).join('') + (baris.length > 6 ? '<li class="muted">…' + (baris.length - 6) + ' baris lagi</li>' : '') + '</ol></div>';
+      if (h.hadiahBaru.length) isi += '<div class="impor-kotak info"><b>' + h.hadiahBaru.length + ' hadiah baru akan dibuat</b><p>' + esc(h.hadiahBaru.map(function (x) { return x.nama; }).join(', ')) + '. Fotonya bisa ditambahkan nanti di menu Hadiah.</p></div>';
+    }
+    return isi + daftar('bahaya', h.galat, 'Perbaiki dulu di berkas:') + daftar('awas', h.peringatan, 'Catatan:');
+  }
+
+  function bukaImporRundown() {
+    var hasil = null;
+    U.dialog({ ikon: 'unggah', judul: 'Impor rundown dari Excel', ya: 'Ganti rundown',
+      isi: '<p>Rundown saat ini akan <b>diganti</b> dengan isi berkas. Kolom yang dibaca: <b>Acara, Tipe, Toko, Hadiah, Jumlah pemenang, Durasi (menit), Catatan</b>. Bila tidak ada kolom Durasi, kolom <b>Jam</b> (mis. 09.15–09.20) dipakai.</p>' +
+        '<label class="dropzone" id="zonaImpor">' + ikon('unggah') + '<span><b>Pilih atau seret berkas .xlsx / .csv</b><small>Google Sheets: File → Download → Microsoft Excel (.xlsx)</small></span><input type="file" id="fImpor" accept=".xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label>' +
+        '<details class="impor-tempel"><summary>atau tempel sel dari Excel / Google Sheets</summary><textarea class="input" id="tImpor" rows="4" placeholder="Pilih seluruh tabel termasuk judul kolom, salin (⌘+C), lalu tempel di sini (⌘+V)"></textarea></details>' +
+        '<div id="hasilImpor" aria-live="polite"></div>' +
+        '<button type="button" class="btn kecil" id="btnContohRd">' + ikon('unduh') + 'Unduh contoh Excel (isi rundown saat ini)</button>',
+      siapkan: function (dlg) {
+        dlg.classList.add('dialog-lebar');
+        var ya = $('[data-ya]', dlg), out = $('#hasilImpor', dlg), zona = $('#zonaImpor', dlg);
+        var tampil = function (h) { hasil = h; out.innerHTML = ringkasImpor(h); ya.disabled = !h || !!h.galat.length || !h.rows.length; };
+        var proses = function (janji, nama) {
+          out.innerHTML = '<div class="impor-kotak"><b>Membaca ' + esc(nama) + '…</b></div>'; ya.disabled = true;
+          janji.then(function (tabel) { tampil(petakanRundown(tabel)); }, function (er) { hasil = null; out.innerHTML = '<div class="impor-kotak bahaya"><b>' + esc(er.message || 'Berkas tidak bisa dibaca.') + '</b></div>'; });
+        };
+        ya.disabled = true;
+        $('#fImpor', dlg).onchange = function () { var f = this.files[0]; this.value = ''; if (f) { $('.dropzone b', dlg).textContent = f.name; proses(BacaTabel.berkas(f), f.name); } };   // dikosongkan agar berkas yang sama bisa dipilih ulang
+        ['dragenter', 'dragover'].forEach(function (ev) { zona.addEventListener(ev, function (e) { e.preventDefault(); zona.classList.add('atas'); }); });
+        ['dragleave', 'drop'].forEach(function (ev) { zona.addEventListener(ev, function () { zona.classList.remove('atas'); }); });
+        zona.addEventListener('drop', function (e) { e.preventDefault(); var f = e.dataTransfer.files[0]; if (f) { $('.dropzone b', dlg).textContent = f.name; proses(BacaTabel.berkas(f), f.name); } });
+        var ta = $('#tImpor', dlg); ta.oninput = U.debounce(function () { var t = ta.value; if (t.trim()) proses(Promise.resolve(BacaTabel.teks(t)), 'tempelan'); }, 300);
+        $('#btnContohRd', dlg).onclick = unduhContohRundown;
+      },
+      saatYa: function () {
+        if (!hasil || hasil.galat.length) return false;
+        if (rdKotor && !confirm('Perubahan rundown yang belum disimpan akan hilang. Lanjutkan?')) return false;
+        return gantiRundown(hasil).then(function (n) { U.toast('Rundown diganti dari Excel (' + n + ' baris). Layar TV & HP panitia ikut diperbarui.', 'ok', 5000); },
+          function (er) { U.toast(er.message, 'bad', 8000); return false; });
+      } });
+  }
+  function gantiRundown(h) {
+    var idBaru = {}, antre = Promise.resolve();
+    tulisBerjalan++;
+    h.hadiahBaru.forEach(function (x) { antre = antre.then(function () { return API.panggil('hadiah.simpan', { nama: x.nama, kategori: x.kategori }).then(function (d) { idBaru[x.kunci] = d.id; }); }); });
+    return antre.then(function () {
+      tulisBerjalan--;
+      var rows = h.rows.map(function (r) { return { id: r.id, tipe: r.tipe, judul: r.judul, tokoId: r.tokoId, hadiahId: r.hadiahId || idBaru[r.hadiahKunci] || '', kuota: r.kuota, durasi: r.durasi, catatan: r.catatan }; });
+      return tulis('rundown.simpan', { jamMulai: h.jamMulai || RD.jamMulai, rows: rows });
+    }, function (er) { tulisBerjalan--; throw er; }).then(function (d) { rdKotor = false; RD = null; rdSalah = {}; render(); return d.jumlah; });
+  }
+  function unduhContohRundown() {
+    var m = (function (j) { j = (j || '09:00').split(':'); return +j[0] * 60 + +j[1]; })(RD ? RD.jamMulai : B.acara.jamMulai);
+    var tk = {}, hd = {}; B.toko.forEach(function (t) { tk[t.id] = t.nama; }); B.hadiah.forEach(function (x) { hd[x.id] = x.nama; });
+    var rows = (RD ? RD.rows : B.rundown).map(function (r) { var a = m, d = +r.durasi || 0; m += d; return [jjmm(a).replace(':', '.') + '–' + jjmm(a + d).replace(':', '.'), r.judul || hd[r.hadiahId] || '', r.tipe, tk[r.tokoId] || '', hd[r.hadiahId] || '', r.kuota ? +r.kuota : '', d, r.catatan || '']; });
+    unduh(xlsx('Rundown ' + B.acara.namaAcara + ' (ubah lalu impor kembali; jam dihitung dari Durasi)', ['Jam', 'Acara', 'Tipe', 'Toko', 'Hadiah', 'Jumlah Pemenang', 'Durasi (menit)', 'Catatan'], rows, { lembar: 'Rundown', lebar: [14, 32, 13, 16, 22, 17, 15, 28] }), 'Rundown-HUT31-' + tglFile() + '.xlsx');
+  }
 
   /* ================= HADIAH ================= */
   function halHadiah() {

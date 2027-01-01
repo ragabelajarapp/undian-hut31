@@ -34,7 +34,7 @@
   var dec = function (s) { return JSON.parse(decodeURIComponent(escape(atob(s)))); };
 
   CC.env = {
-    server: false, versiApp: '1.0.4-demo', db: db, galat: galat,
+    server: false, versiApp: '1.0.5-demo', db: db, galat: galat,
     now: function () { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); },
     uuid: function () { return (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).slice(-12); },
     versi: function () { return S.versi; },
